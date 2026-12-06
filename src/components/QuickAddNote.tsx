@@ -132,19 +132,15 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
 
         <div className="px-5 pt-5">
           <div role="radiogroup" aria-label="What to add" className="relative grid grid-cols-3 border-2 border-[#40C8EF] rounded-lg bg-white overflow-hidden">
-            <span
-              aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-1/3 bg-[#40C8EF] motion-safe:transition-transform motion-safe:duration-200 ease-out"
-              style={{ transform: `translateX(${TABS.findIndex((t) => t.key === activeTab) * 100}%)` }}
-            />
-            {TABS.map(({ key, label }) => (
+            {TABS.map(({ key, label }, i) => (
               <button
                 key={key}
                 role="radio"
                 aria-checked={activeTab === key}
                 onClick={() => setActiveTab(key)}
-                className={`relative z-10 px-2 py-2.5 transition-colors ${
-                  activeTab === key ? 'text-white' : 'text-[#40C8EF] hover:text-[#00B6EB]'
+                // Rule line between tabs, matching the 2px outline
+                className={`relative px-2 py-2.5 transition-colors ${i > 0 ? 'border-l-2 border-[#40C8EF]' : ''} ${
+                  activeTab === key ? 'bg-[#40C8EF] text-white' : 'text-[#40C8EF] hover:text-[#00B6EB] hover:bg-[#F5FCFF]'
                 }`}
               >
                 <span className="uppercase font-display font-medium tracking-[-0.36px] text-[13px] md:text-sm">{label}</span>
