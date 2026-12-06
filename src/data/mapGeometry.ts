@@ -286,33 +286,34 @@ export const ROUTE_POINTS: [number, number][] = [
 /**
  * Each town pinned to its distance along the drawn route (in px), with its
  * route mile. Route miles between towns are interpolated from these, so the
- * live mileage always agrees with the town list.
+ * live mileage always agrees with the town list. Town miles are the official
+ * 2026 trackleaders.com mileposts, rounded to the nearest 5.
  */
 export const TOWN_ANCHORS: { townId: string; pathPx: number; mile: number }[] = [
   { townId: '1', pathPx: 0.0, mile: 0 },
-  { townId: '2', pathPx: 85.11, mile: 157 },
-  { townId: '3', pathPx: 102.76, mile: 274 },
-  { townId: '4', pathPx: 136.9, mile: 366 },
-  { townId: '5', pathPx: 185.88, mile: 534 },
-  { townId: '16', pathPx: 195.86, mile: 573 },
+  { townId: '2', pathPx: 85.11, mile: 155 },
+  { townId: '3', pathPx: 102.76, mile: 275 },
+  { townId: '4', pathPx: 136.9, mile: 365 },
+  { townId: '5', pathPx: 185.88, mile: 535 },
+  { townId: '16', pathPx: 195.86, mile: 575 },
   { townId: '17', pathPx: 211.91, mile: 635 },
-  { townId: '18', pathPx: 229.61, mile: 713 },
-  { townId: '19', pathPx: 248.8, mile: 762 },
-  { townId: '6', pathPx: 293.0, mile: 898 },
-  { townId: '8', pathPx: 324.34, mile: 998 },
-  { townId: '9', pathPx: 389.22, mile: 1223 },
-  { townId: '20', pathPx: 417.0, mile: 1309 },
+  { townId: '18', pathPx: 229.61, mile: 715 },
+  { townId: '19', pathPx: 248.8, mile: 760 },
+  { townId: '6', pathPx: 293.0, mile: 900 },
+  { townId: '8', pathPx: 324.34, mile: 1000 },
+  { townId: '9', pathPx: 389.22, mile: 1225 },
+  { townId: '20', pathPx: 417.0, mile: 1310 },
   { townId: '21', pathPx: 448.83, mile: 1405 },
-  { townId: '11', pathPx: 488.08, mile: 1547 },
-  { townId: '22', pathPx: 521.12, mile: 1682 },
-  { townId: '23', pathPx: 536.58, mile: 1744 },
-  { townId: '13', pathPx: 549.0, mile: 1789 },
-  { townId: '14', pathPx: 589.03, mile: 1943 },
-  { townId: '24', pathPx: 628.84, mile: 2117 },
-  { townId: '25', pathPx: 643.32, mile: 2193 },
+  { townId: '11', pathPx: 488.08, mile: 1545 },
+  { townId: '22', pathPx: 521.12, mile: 1680 },
+  { townId: '23', pathPx: 536.58, mile: 1745 },
+  { townId: '13', pathPx: 549.0, mile: 1790 },
+  { townId: '14', pathPx: 589.03, mile: 1945 },
+  { townId: '24', pathPx: 628.84, mile: 2115 },
+  { townId: '25', pathPx: 643.32, mile: 2195 },
   { townId: '26', pathPx: 679.61, mile: 2315 },
-  { townId: '27', pathPx: 701.03, mile: 2386 },
-  { townId: '28', pathPx: 744.1, mile: 2561 },
-  { townId: '29', pathPx: 765.47, mile: 2651 },
+  { townId: '27', pathPx: 701.03, mile: 2385 },
+  { townId: '28', pathPx: 744.1, mile: 2560 },
+  { townId: '29', pathPx: 765.47, mile: 2650 },
   { townId: '15', pathPx: 779.38, mile: 2700 }
 ];

@@ -24,7 +24,7 @@ export const ELEVATION_LAYOUT = {
  * The profile was drawn against the older 2745-mile figures, so this keeps pass dots
  * and the rider's dot on the peaks they belong to.
  */
-const ART_MILE_ANCHORS: [number, number][] = [[0, 0], [157, 160], [274, 275], [366, 365], [534, 540], [573, 580], [635, 640], [713, 710], [762, 770], [898, 905], [998, 1005], [1223, 1235], [1309, 1320], [1405, 1425], [1547, 1560], [1682, 1695], [1744, 1760], [1789, 1805], [1943, 1960], [2117, 2135], [2193, 2210], [2315, 2340], [2386, 2410], [2561, 2585], [2651, 2675], [2700, 2745]];
+const ART_MILE_ANCHORS: [number, number][] = [[0, 0], [155, 160], [275, 275], [365, 365], [535, 540], [575, 580], [635, 640], [715, 710], [760, 770], [900, 905], [1000, 1005], [1225, 1235], [1310, 1320], [1405, 1425], [1545, 1560], [1680, 1695], [1745, 1760], [1790, 1805], [1945, 1960], [2115, 2135], [2195, 2210], [2315, 2340], [2385, 2410], [2560, 2585], [2650, 2675], [2700, 2745]];
 
 /** Route mile to the artwork's y (Banff at top, Antelope Wells at bottom). */
 export function mileToProfileY(mile: number): number {
