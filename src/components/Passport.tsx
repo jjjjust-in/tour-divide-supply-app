@@ -64,7 +64,7 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
       {open && (
         <div id="passport-panel" className="border-t-2 border-[#40C8EF] p-2 space-y-2">
           {/* A sheet of stamps: no gaps, so the perforations meet */}
-          <ul className="grid grid-cols-3 p-px" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} done`}>
+          <ul className="grid grid-cols-3 p-0.5" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} done`}>
             {MUST_DOS.map((m) => {
               const isDone = !!stamps[m.id];
               return (
