@@ -340,7 +340,8 @@ export function RouteMap({ view = 'map', direction = 'sobo', towns, measurementS
   const selectAt = (clientX: number, clientY: number) => {
     const p = toMapPoint(clientX, clientY);
     const hit = p ? hitFor(p) : null;
-    const next = hit?.kind === 'cell' || hit?.kind === 'state' ? hit : null;
+    // Only grid squares are picked; states light up from the rider's location instead
+    const next = hit?.kind === 'cell' ? hit : null;
     const prev = selectionRef.current;
     if (sameSelection(prev, next)) return;
     leaveTrail(prev);
@@ -435,11 +436,10 @@ export function RouteMap({ view = 'map', direction = 'sobo', towns, measurementS
     }
     const p = toMapPoint(e.clientX, e.clientY);
     const hit = p ? hitFor(p) : null;
-    // Tapping the same square or state again clears it
-    const same =
-      (hit?.kind === 'cell' && selection?.kind === 'cell' && selection.col === hit.col && selection.row === hit.row) ||
-      (hit?.kind === 'state' && selection?.kind === 'state' && selection.abbr === hit.abbr);
-    setSelection(same ? null : hit);
+    // Tapping the same square again clears it; tapping a state just clears the square
+    const cell = hit?.kind === 'cell' ? hit : null;
+    const same = !!cell && selection?.kind === 'cell' && selection.col === cell.col && selection.row === cell.row;
+    setSelection(same ? null : cell);
   };
 
   const shownCell = selection?.kind === 'cell' ? selection : null;
@@ -448,7 +448,6 @@ export function RouteMap({ view = 'map', direction = 'sobo', towns, measurementS
     y: GRID.y0 + shownCell.row * GRID.cellH,
   };
   const trailFade = { animation: `map-trail ${TRAIL_MS}ms ease-out forwards` };
-  const trailFadeState = { animation: `map-trail-state ${TRAIL_MS}ms ease-out forwards` };
   const trailCells = trail.map(({ id, sel }) =>
     sel.kind === 'cell' ? (
       <rect
@@ -469,6 +468,13 @@ export function RouteMap({ view = 'map', direction = 'sobo', towns, measurementS
   const viewBox = MAP_LAYOUT.viewBox;
 
   const dot = position ? (position.onRoute ? position.snapped : position.actual) : null;
+  // The state the rider is actually standing in (not the snapped route point)
+  const currentState = (() => {
+    if (!position) return null;
+    const [ax, ay] = position.actual;
+    const hit = hitTest([route.x + ax * route.scaleX, route.y + ay * route.scaleY]);
+    return hit?.kind === 'state' ? MAP_STATES.find((st) => st.abbr === hit.abbr) ?? null : null;
+  })();
   const isElevation = view === 'elevation';
   const cardCount = isElevation ? passes.length : rideWaypoints.length;
   const cardIndex = isElevation ? activePassIndex : activeIndex;
@@ -637,22 +643,9 @@ export function RouteMap({ view = 'map', direction = 'sobo', towns, measurementS
 
           <g fill="none" transform={`translate(${MAP_LAYOUT.statesOutline.x} ${MAP_LAYOUT.statesOutline.y})`} dangerouslySetInnerHTML={{ __html: LAYERS.outline }} />
 
-          {/* States just slid across, fading */}
-          {trail.map(({ id, sel }) => {
-            if (sel.kind !== 'state' || (selection?.kind === 'state' && selection.abbr === sel.abbr)) return null;
-            const state = MAP_STATES.find((st) => st.abbr === sel.abbr);
-            if (!state) return null;
-            return (
-              <g key={id} transform={`translate(${MAP_LAYOUT.stateLines.x} ${MAP_LAYOUT.stateLines.y})`} pointerEvents="none" style={trailFadeState}>
-                <polygon points={state.polygon.map((pt) => pt.join(',')).join(' ')} fill="url(#map-dots)" clipPath="url(#states-clip)" />
-              </g>
-            );
-          })}
-
-          {/* The tapped state fills with the app's dot pattern */}
-          {selection?.kind === 'state' && (() => {
-            const state = MAP_STATES.find((st) => st.abbr === selection.abbr);
-            if (!state) return null;
+          {/* The state the rider is in fills with the app's dot pattern */}
+          {currentState && (() => {
+            const state = currentState;
             return (
               <>
                 <g transform={`translate(${MAP_LAYOUT.stateLines.x} ${MAP_LAYOUT.stateLines.y})`} pointerEvents="none">

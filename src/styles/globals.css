@@ -86,13 +86,9 @@ html {
   100% { transform: scale(1); }
 }
 
-/* A square or state the finger slid off on the Route map, fading out */
+/* A square the finger slid off on the Route map, fading out */
 @keyframes map-trail {
   from { opacity: 0.45; }
-  to { opacity: 0; }
-}
-@keyframes map-trail-state {
-  from { opacity: 1; }
   to { opacity: 0; }
 }
 
