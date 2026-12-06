@@ -7,7 +7,7 @@ export interface MustDo {
   name: string;
   /** Short line under the name */
   where: string;
-  /** One short sentence shown on the stamp itself */
+  /** One short sentence: the lead line in the stamp's sheet, and on the stamp until its artwork is in */
   tagline: string;
   mile: number;
   /** A sentence or two for the stamp's detail sheet */
@@ -69,7 +69,7 @@ export const MUST_DOS: MustDo[] = [
     where: 'CO',
     tagline: "The route's high point, 11,958'.",
     mile: 1981,
-    about: "The highest point on the route at 11,958 feet, on the climb from Del Norte toward Platoro.",
+    about: 'It tops out on the long climb from Del Norte toward Platoro.',
   },
   {
     id: 'toaster-house',

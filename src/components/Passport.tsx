@@ -7,6 +7,14 @@ import { loadMustDoStamps, saveMustDoStamps } from '../utils/mustDos';
 import { rideMile, type RideDirection } from '../utils/direction';
 import { formatNumber } from '../utils/measurements';
 
+// Stamp artwork: src/assets/passport/<id>.svg, picked up automatically
+const ART: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/passport/*.svg', { eager: true, query: '?url', import: 'default' })).map(([path, url]) => [
+    path.split('/').pop()!.replace(/\.svg$/, ''),
+    url as string,
+  ]),
+);
+
 interface PassportProps {
   year: number;
   direction: RideDirection;
@@ -72,7 +80,12 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                       style={isDone ? dots : undefined}
                     >
                       <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
-                      <span className="text-[10px] leading-[1.25] text-[#231F20]/80">{m.tagline}</span>
+                      {/* Center: Justin's artwork, or the one-liner until it's in */}
+                      {ART[m.id] ? (
+                        <img src={ART[m.id]} alt="" className="w-[70%] max-w-[64px] aspect-square object-contain" />
+                      ) : (
+                        <span className="text-[10px] leading-[1.25] text-[#231F20]/80">{m.tagline}</span>
+                      )}
                       <span className="text-[10px] leading-tight text-[#231F20]/60">{m.where}</span>
                     </span>
                   </button>
@@ -143,10 +156,11 @@ function StampSheet({
           {/* The stamp itself, small */}
           <span className="stamp-edge shrink-0 w-[72px]">
             <span
-              className="stamp-perf flex aspect-[3/4] items-center justify-center p-2 bg-white"
+              className="stamp-perf flex aspect-[3/4] flex-col items-center justify-center gap-1 p-2 bg-white"
               style={doneAtTime ? dots : undefined}
             >
               <span className="font-display font-bold uppercase text-[8px] leading-[1.1] text-center text-[#231F20]">{item.name}</span>
+              {ART[item.id] && <img src={ART[item.id]} alt="" className="w-[60%] aspect-square object-contain" />}
             </span>
           </span>
           <div className="min-w-0 pt-1">
@@ -159,7 +173,8 @@ function StampSheet({
           </div>
         </div>
 
-        <p className="mt-4 text-[15px] leading-relaxed text-[#231F20]">{item.about}</p>
+        <p className="mt-4 font-display font-bold text-[15px] leading-snug text-[#231F20]">{item.tagline}</p>
+        <p className="mt-1 text-[15px] leading-relaxed text-[#231F20]">{item.about}</p>
 
         <div className="mt-5 space-y-2">
           {doneAtTime ? (
