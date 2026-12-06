@@ -307,7 +307,6 @@ function ItineraryRow({
                         : 'bg-gray-200 text-black hover:bg-gray-300'
                     }`}
                   >
-                    <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: RESUPPLY_KINDS[kind].color }} />
                     {RESUPPLY_KINDS[kind].tab} ({countOf(kind)})
                   </button>
                 ))}
