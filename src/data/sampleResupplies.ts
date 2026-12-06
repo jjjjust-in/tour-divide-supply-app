@@ -1,3 +1,5 @@
+// Justin's resupply list. Not loaded by the app: the free version ships empty,
+// and these will be unlocked with a notebook code (see the notebook-codes branch).
 import type { Resupply } from '../types';
 
 export const sampleResupplies: Resupply[] = [

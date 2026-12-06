@@ -8,8 +8,6 @@ import { SplashScreen } from './components/SplashScreen';
 import { AboutPage } from './components/AboutPage';
 import { Stopwatch } from './components/Stopwatch';
 import { towns } from './data/towns';
-import { sampleResupplies } from './data/sampleResupplies';
-import { sampleJournalEntries } from './data/sampleJournalEntries';
 import type { Note, Resupply, JournalEntry } from './types';
 import { cleanStop } from './utils/resupplyKind';
 import type { MeasurementSystem } from './utils/measurements';
@@ -38,8 +36,8 @@ export default function App() {
     return 'imperial'; // Default; change it in Settings
   });
   const [selectedTownId] = useState<string | null>(null);
-  // Saved data loads asynchronously from IndexedDB. Sample data is only
-  // used on a true first launch, so clearing your data stays cleared.
+  // Saved data loads asynchronously from IndexedDB. The free app starts
+  // empty: no stops, no journal.
   const [resupplies, setResupplies] = useState<Resupply[]>([]);
   const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
   const [dataLoaded, setDataLoaded] = useState(false);
@@ -49,8 +47,8 @@ export default function App() {
     (async () => {
       const [legacyNotes, r, j] = await Promise.all([
         loadCollection<Note>(STORAGE_KEYS.notes, []),
-        loadCollection<Resupply>(STORAGE_KEYS.resupplies, sampleResupplies),
-        loadCollection<JournalEntry>(STORAGE_KEYS.journal, sampleJournalEntries),
+        loadCollection<Resupply>(STORAGE_KEYS.resupplies, []),
+        loadCollection<JournalEntry>(STORAGE_KEYS.journal, []),
       ]);
       if (cancelled) return;
       // Town notes are now journal entries. Fold any saved notes into the
