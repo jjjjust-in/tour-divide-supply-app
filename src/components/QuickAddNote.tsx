@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
-import type { Town, Resupply } from '../types';
+import type { Town, Resupply, ResupplyKind } from '../types';
+import { ResupplyKindToggle } from './ResupplyKindToggle';
 import type { MeasurementSystem } from '../utils/measurements';
 import { resizeImageFile } from '../utils/storage';
 import { Image as ImageIcon, X } from 'lucide-react';
@@ -25,7 +26,7 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
   const [journalContent, setJournalContent] = useState('');
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [imagePreview, setImagePreview] = useState<string | undefined>(undefined);
-  const [resupply, setResupply] = useState({ name: '', hours: '', phone: '', address: '' });
+  const [resupply, setResupply] = useState({ kind: 'resupply' as ResupplyKind, name: '', hours: '', phone: '', address: '' });
   const fileInputRef = useRef<HTMLInputElement>(null);
   // The handle and header drag the sheet down; past 100px or a quick flick, it closes
   const dragControls = useDragControls();
@@ -54,6 +55,7 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
   const handleSubmit = () => {
     if (activeTab === 'resupply' && selectedTownId && resupply.name.trim()) {
       onAddResupply(selectedTownId, {
+        kind: resupply.kind,
         name: resupply.name.trim(),
         hours: resupply.hours.trim() || 'Hours unknown',
         phone: resupply.phone.trim() || 'No phone',
@@ -116,7 +118,7 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
             {activeTab === 'journal' ? 'New Entry' : 'New Resupply'}
           </h2>
           <p className="text-[13px] text-black/60">
-            {activeTab === 'journal' ? 'Write about a town on the route' : 'Add a store, café or service'}
+            {activeTab === 'journal' ? 'Write about a town on the route' : 'Add a store, café, motel or campground'}
           </p>
         </div>
         </div>
@@ -164,12 +166,16 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
                 </PageSelect>
               </div>
               <div>
+                <span className={labelClass}>Kind</span>
+                <ResupplyKindToggle size="md" value={resupply.kind} onChange={(kind) => setResupply((r) => ({ ...r, kind }))} />
+              </div>
+              <div>
                 <label htmlFor="add-resupply-name" className={labelClass}>Name</label>
                 <input
                   id="add-resupply-name"
                   value={resupply.name}
                   onChange={(e) => setResupply((r) => ({ ...r, name: e.target.value }))}
-                  placeholder="Ridley's Family Market"
+                  placeholder={resupply.kind === 'lodging' ? 'Pinedale Motel' : "Ridley's Family Market"}
                   className={fieldClass}
                 />
               </div>

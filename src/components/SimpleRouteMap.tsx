@@ -6,7 +6,9 @@ import { ChevronDown, ChevronUp, Plus, Trash2, Edit2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { PageLayout } from './PageLayout';
 import { inRideOrder, rideMile, routeLabel, type RideDirection } from '../utils/direction';
-import type { Note, Resupply } from '../types';
+import type { Note, Resupply, ResupplyKind } from '../types';
+import { RESUPPLY_KINDS, kindOf } from '../utils/resupplyKind';
+import { ResupplyKindToggle } from './ResupplyKindToggle';
 
 interface SimpleRouteMapProps {
   towns: Town[];
@@ -80,12 +82,14 @@ function ItineraryRow({
   const [editNoteContent, setEditNoteContent] = useState('');
   const [editingResupplyId, setEditingResupplyId] = useState<string | null>(null);
   const [editResupply, setEditResupply] = useState({
+    kind: 'resupply' as ResupplyKind,
     name: '',
     hours: '',
     phone: '',
     address: ''
   });
   const [newResupply, setNewResupply] = useState({
+    kind: 'resupply' as ResupplyKind,
     name: '',
     hours: '',
     phone: '',
@@ -137,7 +141,7 @@ function ItineraryRow({
     e.preventDefault();
     if (newResupply.name.trim() && town) {
       onAddResupply(town.id, newResupply);
-      setNewResupply({ name: '', hours: '', phone: '', address: '' });
+      setNewResupply({ kind: 'resupply', name: '', hours: '', phone: '', address: '' });
       setShowResupplyForm(false);
     }
   };
@@ -165,6 +169,7 @@ function ItineraryRow({
   const handleEditResupply = (resupply: Resupply) => {
     setEditingResupplyId(resupply.id);
     setEditResupply({
+      kind: kindOf(resupply),
       name: resupply.name,
       hours: resupply.hours || '',
       phone: resupply.phone || '',
@@ -176,13 +181,13 @@ function ItineraryRow({
     if (editingResupplyId && editResupply.name.trim()) {
       onEditResupply(editingResupplyId, editResupply);
       setEditingResupplyId(null);
-      setEditResupply({ name: '', hours: '', phone: '', address: '' });
+      setEditResupply({ kind: 'resupply', name: '', hours: '', phone: '', address: '' });
     }
   };
 
   const handleCancelEditResupply = () => {
     setEditingResupplyId(null);
-    setEditResupply({ name: '', hours: '', phone: '', address: '' });
+    setEditResupply({ kind: 'resupply', name: '', hours: '', phone: '', address: '' });
   };
 
   return (
@@ -426,14 +431,22 @@ function ItineraryRow({
                     <p className="text-[13px] text-black italic leading-[120%]">No resupplies yet</p>
                   ) : (
                     townResupplies.map(resupply => (
-                      <div key={resupply.id} className="bg-[#FFFAEB] border border-[#febc12]/40 rounded p-1.5 group">
+                      <div
+                        key={resupply.id}
+                        className="border rounded p-1.5 group"
+                        style={{ backgroundColor: RESUPPLY_KINDS[kindOf(resupply)].tint, borderColor: `${RESUPPLY_KINDS[kindOf(resupply)].color}66` }}
+                      >
                         {editingResupplyId === resupply.id ? (
                           <div className="space-y-1.5">
+                            <ResupplyKindToggle
+                              value={editResupply.kind}
+                              onChange={(kind) => setEditResupply({ ...editResupply, kind })}
+                            />
                             <input
                               type="text"
                               value={editResupply.name}
                               onChange={(e) => setEditResupply({ ...editResupply, name: e.target.value })}
-                              placeholder="Store name *"
+                              placeholder={editResupply.kind === 'lodging' ? 'Motel, cabin or campground *' : 'Store name *'}
                               className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
                             />
                             <input
@@ -535,11 +548,15 @@ function ItineraryRow({
                     </button>
                   ) : (
                     <form onSubmit={handleSubmitResupply} className="space-y-1.5">
+                      <ResupplyKindToggle
+                        value={newResupply.kind}
+                        onChange={(kind) => setNewResupply({ ...newResupply, kind })}
+                      />
                       <input
                         type="text"
                         value={newResupply.name}
                         onChange={(e) => setNewResupply({ ...newResupply, name: e.target.value })}
-                        placeholder="Store name *"
+                        placeholder={newResupply.kind === 'lodging' ? 'Motel, cabin or campground *' : 'Store name *'}
                         className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
                         required
                         autoFocus
@@ -570,7 +587,7 @@ function ItineraryRow({
                           type="button"
                           onClick={() => {
                             setShowResupplyForm(false);
-                            setNewResupply({ name: '', hours: '', phone: '', address: '' });
+                            setNewResupply({ kind: 'resupply', name: '', hours: '', phone: '', address: '' });
                           }}
                           className="flex-1 bg-gray-300 text-black py-2 px-1.5 rounded hover:bg-gray-400 transition-colors text-[11px] font-display font-medium uppercase"
                         >

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.png';
 import type { Note, Resupply, Town } from '../types';
+import { RESUPPLY_KINDS, kindOf } from '../utils/resupplyKind';
 import type { MeasurementSystem } from '../utils/measurements';
 import { Search, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
 
@@ -157,7 +158,7 @@ export function NotesPage({
               onClick={() => onTownSelect(rs.townId)}
               className="text-xs text-green-600 font-semibold uppercase tracking-wide mb-1.5 hover:underline"
             >
-              {getTownName(rs.townId)} · Resupply
+              {getTownName(rs.townId)} · {RESUPPLY_KINDS[kindOf(rs)].label}
             </button>
             <p className="text-sm font-medium text-gray-800">{rs.name}</p>
             <p className="text-xs text-gray-500">{rs.hours}</p>

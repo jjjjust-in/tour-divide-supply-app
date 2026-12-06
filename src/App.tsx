@@ -195,7 +195,7 @@ export default function App() {
       timestamp: Date.now(),
     };
     setResupplies(prev => [...prev, newResupply]);
-    showToast('Resupply Saved');
+    showToast(resupply.kind === 'lodging' ? 'Lodging Saved' : 'Resupply Saved');
   };
 
   const handleDeleteResupply = (resupplyId: string) => {

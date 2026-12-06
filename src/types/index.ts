@@ -27,9 +27,13 @@ export interface JournalEntry {
   imageUrl?: string;
 }
 
+/** Resupplies are yellow, lodging is red. Saved entries without a kind are resupplies. */
+export type ResupplyKind = 'resupply' | 'lodging';
+
 export interface Resupply {
   id: string;
   townId: string;
+  kind?: ResupplyKind;
   name: string;
   hours: string;
   phone: string;
