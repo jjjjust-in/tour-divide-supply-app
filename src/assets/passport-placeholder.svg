@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 697.2 459.61">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+        stroke: #000;
+        stroke-miterlimit: 10;
+        stroke-width: 10px;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <g>
+      <polyline class="cls-1" points="77.36 337.08 287.08 8.23 565.84 317.73"/>
+      <polyline class="cls-1" points="380.68 324.45 589.89 90.82 692.41 426.37"/>
+      <polyline class="cls-1" points="4.16 367.04 145.07 155.67 250.19 398.87"/>
+      <polyline class="cls-1" points="184.95 426.37 322.69 115.98 474.93 457.58"/>
+    </g>
+  </g>
+</svg>

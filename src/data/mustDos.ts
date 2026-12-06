@@ -7,7 +7,7 @@ export interface MustDo {
   name: string;
   /** Short line under the name */
   where: string;
-  /** One short sentence: the lead line in the stamp's sheet, and on the stamp until its artwork is in */
+  /** One short sentence: the lead line in the stamp's detail sheet */
   tagline: string;
   mile: number;
   /** A sentence or two for the stamp's detail sheet */

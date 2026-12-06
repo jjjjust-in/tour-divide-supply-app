@@ -7,13 +7,17 @@ import { loadMustDoStamps, saveMustDoStamps } from '../utils/mustDos';
 import { rideMile, type RideDirection } from '../utils/direction';
 import { formatNumber } from '../utils/measurements';
 
-// Stamp artwork: src/assets/passport/<id>.svg, picked up automatically
-const ART: Record<string, string> = Object.fromEntries(
+import placeholderArt from '../assets/passport-placeholder.svg';
+
+// Stamp artwork: src/assets/passport/<id>.svg, picked up automatically.
+// Stamps without their own file use the placeholder.
+const OWN_ART: Record<string, string> = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/passport/*.svg', { eager: true, query: '?url', import: 'default' })).map(([path, url]) => [
     path.split('/').pop()!.replace(/\.svg$/, ''),
     url as string,
   ]),
 );
+const artFor = (id: string) => OWN_ART[id] ?? placeholderArt;
 
 interface PassportProps {
   year: number;
@@ -117,12 +121,8 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                       style={isDone ? dots : undefined}
                     >
                       <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
-                      {/* Center: Justin's artwork, or the one-liner until it's in */}
-                      {ART[m.id] ? (
-                        <img src={ART[m.id]} alt="" className="w-[70%] max-w-[64px] aspect-square object-contain" />
-                      ) : (
-                        <span className="text-[10px] leading-[1.25] text-[#231F20]/80">{m.tagline}</span>
-                      )}
+                      {/* Center: the stamp's artwork (the one-liner is in its sheet) */}
+                      <img src={artFor(m.id)} alt="" className="w-[70%] max-w-[64px] aspect-square object-contain" />
                       <span className="text-[10px] leading-tight text-[#231F20]/60">{m.where}</span>
                     </span>
                   </button>
@@ -201,7 +201,7 @@ function StampSheet({
               style={doneAtTime ? dots : undefined}
             >
               <span className="font-display font-bold uppercase text-[8px] leading-[1.1] text-center text-[#231F20]">{item.name}</span>
-              {ART[item.id] && <img src={ART[item.id]} alt="" className="w-[60%] aspect-square object-contain" />}
+              <img src={artFor(item.id)} alt="" className="w-[60%] aspect-square object-contain" />
             </span>
           </span>
           <div className="min-w-0 pt-1">
