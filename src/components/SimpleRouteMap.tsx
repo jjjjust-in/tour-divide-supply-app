@@ -545,7 +545,7 @@ function ItineraryRow({
                                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(resupply.address)}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-black hover:underline"
+                                    className="text-black underline underline-offset-2"
                                   >
                                     {resupply.address}
                                   </a>
