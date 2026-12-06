@@ -6,6 +6,7 @@ import { PageLayout, PageSelect } from './PageLayout';
 import { inRideOrder, type RideDirection } from '../utils/direction';
 import { PhotoViewer, type ViewerPhoto } from './PhotoViewer';
 import { RidePage } from './RidePage';
+import { Passport } from './Passport';
 
 interface JournalPageProps {
   direction: RideDirection;
@@ -170,13 +171,8 @@ export function JournalPage({ direction, journalEntries, towns, resupplies, onDe
             )}
           </div>
 
-          {/* Numbers, the Ride Passport and the Race Recap, on their own page */}
-          <button
-            onClick={() => setShowRide(true)}
-            className="w-full h-11 border-2 border-[#40C8EF] bg-white text-[#40C8EF] px-4 rounded-lg hover:bg-[#F5FCFF] transition-colors"
-          >
-            <span className="uppercase font-display font-medium tracking-[-0.36px] text-[13px] md:text-sm">Your {rideYear} Ride</span>
-          </button>
+          {/* Passport: the nine must-dos, and the button to Your Ride (numbers and recap) */}
+          <Passport year={rideYear} onOpenRide={() => setShowRide(true)} />
         </div>
       }
     >

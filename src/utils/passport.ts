@@ -24,7 +24,7 @@ export interface Stamp {
 }
 
 const STATE_NAMES: Record<string, string> = { MT: 'Montana', ID: 'Idaho', WY: 'Wyoming', CO: 'Colorado', NM: 'New Mexico' };
-const BORDER_MILE = 255; // southbound route mile of the US / Canada border
+const BORDER_MILE = 265; // southbound route mile of the US / Canada border
 
 // ---------- what the rider has stamped by hand, and how far GPS has seen them ----------
 
