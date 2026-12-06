@@ -1,6 +1,5 @@
 import { useState, useRef } from 'react';
-import type { Town, Resupply, ResupplyKind } from '../types';
-import { ResupplyKindToggle } from './ResupplyKindToggle';
+import type { Town, Resupply } from '../types';
 import type { MeasurementSystem } from '../utils/measurements';
 import { resizeImageFile } from '../utils/storage';
 import { Image as ImageIcon, X } from 'lucide-react';
@@ -15,18 +14,24 @@ interface QuickAddNoteProps {
   onAddJournalEntry: (content: string, imageUrl: string | undefined, townId: string) => void;
 }
 
-// Notes and journal entries overlap, so adding from here is Resupply or Journal only.
-// Existing town notes still show and can be edited from the town panels.
-type Tab = 'resupply' | 'journal';
+// Three tabs: Resupply and Lodging share one stop form (the tab sets the kind),
+// Journal has its own. Existing town notes still show and can be edited from the town panels.
+type Tab = 'resupply' | 'lodging' | 'journal';
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'resupply', label: 'Resupply' },
+  { key: 'lodging', label: 'Lodging' },
+  { key: 'journal', label: 'Journal' },
+];
 
 export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry }: QuickAddNoteProps) {
   const [activeTab, setActiveTab] = useState<Tab>('journal');
+  const isStop = activeTab !== 'journal';
   const [selectedTownId, setSelectedTownId] = useState(towns[0]?.id || '');
   const [journalTownId, setJournalTownId] = useState('');
   const [journalContent, setJournalContent] = useState('');
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [imagePreview, setImagePreview] = useState<string | undefined>(undefined);
-  const [resupply, setResupply] = useState({ kind: 'resupply' as ResupplyKind, name: '', hours: '', price: '', phone: '', address: '' });
+  const [resupply, setResupply] = useState({ name: '', hours: '', price: '', phone: '', address: '' });
   const fileInputRef = useRef<HTMLInputElement>(null);
   // The handle and header drag the sheet down; past 100px or a quick flick, it closes
   const dragControls = useDragControls();
@@ -53,11 +58,11 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
   };
 
   const handleSubmit = () => {
-    if (activeTab === 'resupply' && selectedTownId && resupply.name.trim()) {
+    if (isStop && selectedTownId && resupply.name.trim()) {
       onAddResupply(selectedTownId, {
-        kind: resupply.kind,
+        kind: activeTab,
         name: resupply.name.trim(),
-        ...(resupply.kind === 'lodging'
+        ...(activeTab === 'lodging'
           ? { hours: '', price: resupply.price.trim() }
           : { hours: resupply.hours.trim() }),
         phone: resupply.phone.trim(),
@@ -72,7 +77,7 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
   };
 
   const canSubmit =
-    (activeTab === 'resupply' && !!resupply.name.trim() && !!selectedTownId) ||
+    (isStop && !!resupply.name.trim() && !!selectedTownId) ||
     (activeTab === 'journal' && (!!journalContent.trim() || !!imageUrl) && !!journalTownId);
 
   // Field styles shared with the Route page controls: blue 2px border, rounded-lg
@@ -117,32 +122,28 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
         {/* Header: same title, subheadline and switch as the Route page */}
         <div className="flex flex-col items-center gap-1 text-center px-5 pt-4">
           <h2 id="add-sheet-title" className="font-display font-bold text-black text-[20px] tracking-[-0.36px] uppercase">
-            {activeTab === 'journal' ? 'New Entry' : 'New Resupply'}
+            {activeTab === 'journal' ? 'New Entry' : activeTab === 'lodging' ? 'New Lodging' : 'New Resupply'}
           </h2>
           <p className="text-[13px] text-black/60">
-            {activeTab === 'journal' ? 'Write about a town on the route' : 'Add a store, café, motel or campground'}
+            {activeTab === 'journal' ? 'Write about a town on the route' : activeTab === 'lodging' ? 'Add a motel, cabin or campground' : 'Add a store, café or service'}
           </p>
         </div>
         </div>
 
         <div className="px-5 pt-5">
-          <div role="radiogroup" aria-label="What to add" className="relative grid grid-cols-2 border-2 border-[#40C8EF] rounded-lg bg-white overflow-hidden">
+          <div role="radiogroup" aria-label="What to add" className="relative grid grid-cols-3 border-2 border-[#40C8EF] rounded-lg bg-white overflow-hidden">
             <span
               aria-hidden="true"
-              className={`absolute inset-y-0 left-0 w-1/2 bg-[#40C8EF] motion-safe:transition-transform motion-safe:duration-200 ease-out ${
-                activeTab === 'journal' ? 'translate-x-full' : 'translate-x-0'
-              }`}
+              className="absolute inset-y-0 left-0 w-1/3 bg-[#40C8EF] motion-safe:transition-transform motion-safe:duration-200 ease-out"
+              style={{ transform: `translateX(${TABS.findIndex((t) => t.key === activeTab) * 100}%)` }}
             />
-            {([
-              { key: 'resupply', label: 'Resupply' },
-              { key: 'journal', label: 'Journal' },
-            ] as const).map(({ key, label }) => (
+            {TABS.map(({ key, label }) => (
               <button
                 key={key}
                 role="radio"
                 aria-checked={activeTab === key}
                 onClick={() => setActiveTab(key)}
-                className={`relative z-10 px-4 py-2.5 transition-colors ${
+                className={`relative z-10 px-2 py-2.5 transition-colors ${
                   activeTab === key ? 'text-white' : 'text-[#40C8EF] hover:text-[#00B6EB]'
                 }`}
               >
@@ -156,7 +157,7 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
         <div className="px-5 pt-5 pb-2 max-h-[52vh] overflow-y-auto">
           {/* Both forms share one grid cell, so the sheet is always as tall as the taller one */}
           <div className="grid">
-            <div className={`col-start-1 row-start-1 space-y-4 ${activeTab === 'resupply' ? '' : 'invisible'}`} inert={activeTab !== 'resupply'}>
+            <div className={`col-start-1 row-start-1 space-y-4 ${isStop ? '' : 'invisible'}`} inert={!isStop}>
               <div>
                 <span className={labelClass}>Town</span>
                 <PageSelect id="add-resupply-town" label="Town" value={selectedTownId} onChange={setSelectedTownId}>
@@ -168,20 +169,16 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
                 </PageSelect>
               </div>
               <div>
-                <span className={labelClass}>Kind</span>
-                <ResupplyKindToggle size="md" value={resupply.kind} onChange={(kind) => setResupply((r) => ({ ...r, kind }))} />
-              </div>
-              <div>
                 <label htmlFor="add-resupply-name" className={labelClass}>Name</label>
                 <input
                   id="add-resupply-name"
                   value={resupply.name}
                   onChange={(e) => setResupply((r) => ({ ...r, name: e.target.value }))}
-                  placeholder={resupply.kind === 'lodging' ? 'Pinedale Motel' : "Ridley's Family Market"}
+                  placeholder={activeTab === 'lodging' ? 'Pinedale Motel' : "Ridley's Family Market"}
                   className={fieldClass}
                 />
               </div>
-              {resupply.kind === 'lodging' ? (
+              {activeTab === 'lodging' ? (
                 <div>
                   <label htmlFor="add-resupply-price" className={labelClass}>Price range</label>
                   <input
@@ -296,7 +293,7 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
             className="flex-1 border-2 border-[#40C8EF] bg-[#40C8EF] text-white py-2.5 rounded-lg hover:bg-[#00B6EB] hover:border-[#00B6EB] transition-colors disabled:opacity-40 disabled:hover:bg-[#40C8EF]"
           >
             <span className="uppercase font-display font-medium tracking-[-0.36px] text-[13px] md:text-sm">
-              {activeTab === 'journal' ? 'Add entry' : 'Add resupply'}
+              {activeTab === 'journal' ? 'Add entry' : activeTab === 'lodging' ? 'Add lodging' : 'Add resupply'}
             </span>
           </button>
         </div>
