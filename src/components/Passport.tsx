@@ -72,6 +72,7 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                       style={isDone ? dots : undefined}
                     >
                       <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
+                      <span className="text-[10px] leading-[1.25] text-[#231F20]/80">{m.tagline}</span>
                       <span className="text-[10px] leading-tight text-[#231F20]/60">{m.where}</span>
                     </span>
                   </button>
