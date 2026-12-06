@@ -515,19 +515,19 @@ function ItineraryRow({
                               </h4>
                               {kindOf(resupply) === 'lodging' ? (
                                 filled(resupply.price) && (
-                                  <p className="text-[10px] text-black leading-[120%] mt-1">
+                                  <p className="text-[10.5px] text-black leading-[120%] mt-1">
                                     <span className="font-display font-medium text-black">Price:</span> {filled(resupply.price)}
                                   </p>
                                 )
                               ) : (
                                 filled(resupply.hours) && (
-                                  <p className="text-[10px] text-black leading-[120%] mt-1">
+                                  <p className="text-[10.5px] text-black leading-[120%] mt-1">
                                     <span className="font-display font-medium text-black">Hours:</span> {filled(resupply.hours)}
                                   </p>
                                 )
                               )}
                               {filled(resupply.phone) && (
-                                <p className="text-[10px] text-black leading-[120%] mt-1">
+                                <p className="text-[10.5px] text-black leading-[120%] mt-1">
                                   <span className="font-display font-medium text-black">Phone:</span>{' '}
                                   {telHref(resupply.phone) ? (
                                     <a href={telHref(resupply.phone)!} className="text-black underline underline-offset-2">
@@ -539,7 +539,7 @@ function ItineraryRow({
                                 </p>
                               )}
                               {filled(resupply.address) && (
-                                <p className="text-[10px] text-black leading-[120%] mt-1">
+                                <p className="text-[10.5px] text-black leading-[120%] mt-1">
                                   <span className="font-display font-medium text-black">Address:</span>{' '}
                                   <a
                                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(resupply.address)}`}
