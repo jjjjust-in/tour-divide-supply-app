@@ -22,6 +22,42 @@ interface PassportProps {
   onOpenRide: () => void;
 }
 
+// The sheet's perforated lines, drawn once over the whole 3 x 3 grid so every
+// seam is one line centered between two stamps. Same grid as .stamp-perf:
+// each stamp is 60 x 80 with a hole (radius 3.3) every 10 units on its edges.
+// Inner holes are full circles; holes on the sheet's outer edge are only the
+// part that bites into the stamps.
+const SHEET = (() => {
+  const W = 180, H = 240, S = 10, R = 3.3;
+  const pt = (cx: number, cy: number, deg: number) => [cx + R * Math.cos((deg * Math.PI) / 180), cy + R * Math.sin((deg * Math.PI) / 180)].map((n) => +n.toFixed(2));
+  // Clockwise arc around (cx, cy) from one angle to another (0 = east, 90 = south)
+  const arc = (cx: number, cy: number, from: number, to: number) => {
+    const [x0, y0] = pt(cx, cy, from);
+    const [x1, y1] = pt(cx, cy, to);
+    return `M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}`;
+  };
+  let d = '';
+  for (let x = 0; x <= W; x += 60) for (let y = 0; y < H; y += S) d += `M${x} ${y + R}V${y + S - R}`;
+  for (let y = 0; y <= H; y += 80) for (let x = 0; x < W; x += S) d += `M${x + R} ${y}H${x + S - R}`;
+  const holes = new Set<string>();
+  for (let x = 0; x <= W; x += 60) for (let y = 0; y <= H; y += S) holes.add(`${x},${y}`);
+  for (let y = 0; y <= H; y += 80) for (let x = 0; x <= W; x += S) holes.add(`${x},${y}`);
+  holes.forEach((h) => {
+    const [x, y] = h.split(',').map(Number);
+    const left = x === 0, right = x === W, top = y === 0, bottom = y === H;
+    if (top && left) d += arc(x, y, 0, 90);
+    else if (top && right) d += arc(x, y, 90, 180);
+    else if (bottom && right) d += arc(x, y, 180, 270);
+    else if (bottom && left) d += arc(x, y, 270, 360);
+    else if (left) d += arc(x, y, -90, 90);
+    else if (right) d += arc(x, y, 90, 270);
+    else if (top) d += arc(x, y, 0, 180);
+    else if (bottom) d += arc(x, y, 180, 360);
+    else d += `M${x - R} ${y}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0`;
+  });
+  return d;
+})();
+
 const dots = { backgroundImage: `url(${navBgPattern})`, backgroundSize: '300px 300px', backgroundPosition: 'center' };
 const doneAt = (t: number) =>
   new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -64,7 +100,8 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
       {open && (
         <div id="passport-panel" className="border-t-2 border-[#40C8EF] p-2 space-y-2">
           {/* A sheet of stamps: no gaps, so the perforations meet */}
-          <ul className="grid grid-cols-3 p-0.5" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} done`}>
+          <div className="relative p-px">
+          <ul className="grid grid-cols-3" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} done`}>
             {MUST_DOS.map((m) => {
               const isDone = !!stamps[m.id];
               return (
@@ -73,7 +110,7 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                     onClick={() => setDetailId(m.id)}
                     aria-haspopup="dialog"
                     aria-label={`${m.name}${isDone ? ', done' : ''}`}
-                    className="stamp-edge block w-full touch-manipulation"
+                    className="block w-full touch-manipulation"
                   >
                     <span
                       className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 py-3 bg-white text-[#231F20]"
@@ -93,6 +130,10 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
               );
             })}
           </ul>
+          <svg aria-hidden="true" viewBox="0 0 180 240" preserveAspectRatio="none" className="absolute inset-px w-[calc(100%-2px)] h-[calc(100%-2px)] pointer-events-none overflow-visible">
+            <path d={SHEET} fill="none" stroke="#40C8EF" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+          </div>
           <button
             onClick={onOpenRide}
             className="w-full h-11 border-2 border-[#40C8EF] bg-white text-[#40C8EF] px-4 rounded-lg hover:bg-[#F5FCFF] transition-colors"
