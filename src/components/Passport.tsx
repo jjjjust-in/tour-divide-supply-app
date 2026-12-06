@@ -136,7 +136,7 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                         >
                           <span className="font-display font-bold uppercase text-[10px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
                           <img src={artFor(m.id)} alt="" className="w-[58%] max-w-[54px] aspect-square object-contain" />
-                          <span className="font-display font-medium uppercase text-[10px] leading-tight text-[#231F20]/70">{stampDay(stamps[m.id])}</span>
+                          <span className="font-display font-medium uppercase text-[9px] leading-tight text-black">{stampDay(stamps[m.id])}</span>
                         </span>
                       ) : (
                         // Laid out exactly like a done stamp (same padding, name, art box and a hidden place line),
@@ -147,7 +147,7 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                             <span aria-hidden="true" className="absolute -inset-[4px] rounded-md border-2 border-[#40C8EF] bg-white" />
                             <img src={artFor(m.id)} alt="" className="relative w-full h-full object-contain" />
                           </span>
-                          <span aria-hidden="true" className="invisible font-display font-medium uppercase text-[10px] leading-tight">Jun 1, 2027</span>
+                          <span aria-hidden="true" className="invisible font-display font-medium uppercase text-[9px] leading-tight">Jun 1, 2027</span>
                         </span>
                       )}
                     </button>
