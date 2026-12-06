@@ -1,12 +1,13 @@
 // Elevation profile artwork (elevation-profile.svg), drawn on the same grid
 // as the map. Distance runs top to bottom: y 0.5 is Banff, y 480.5 is
-// Antelope Wells, so each 17.78px grid row is a 27th of the route (about 102 miles). Elevation
+// Antelope Wells, so each 17.78px grid row is a 27th of the route (about 100 miles). Elevation
 // runs left to right from the baseline at x 0.5 (1500').
 
 export const ELEVATION_LAYOUT = {
   top: 0.5,
   bottom: 480.5,
-  totalMiles: 2745,
+  /** The artwork's own distance scale: it was drawn against 2745 route miles. */
+  artMiles: 2745,
   // Grid columns measure elevation: 1500' at the grid's left edge to
   // 12,000' at its right edge (16 columns, about 656 ft each). The artwork
   // spans that range over x 0.5 to 323.5, so it's narrowed to fit the grid.
@@ -17,6 +18,31 @@ export const ELEVATION_LAYOUT = {
   gridLeft: 0.5,
   gridRight: 298.5,
 };
+
+/**
+ * Official 2026 route mile (trackleaders) to the artwork's mile, pinned at each town.
+ * The profile was drawn against the older 2745-mile figures, so this keeps pass dots
+ * and the rider's dot on the peaks they belong to.
+ */
+const ART_MILE_ANCHORS: [number, number][] = [[0, 0], [157, 160], [274, 275], [366, 365], [534, 540], [573, 580], [635, 640], [713, 710], [762, 770], [898, 905], [998, 1005], [1223, 1235], [1309, 1320], [1405, 1425], [1547, 1560], [1682, 1695], [1744, 1760], [1789, 1805], [1943, 1960], [2117, 2135], [2193, 2210], [2315, 2340], [2386, 2410], [2561, 2585], [2651, 2675], [2700, 2745]];
+
+/** Route mile to the artwork's y (Banff at top, Antelope Wells at bottom). */
+export function mileToProfileY(mile: number): number {
+  const a = ART_MILE_ANCHORS;
+  let art = a[a.length - 1][1];
+  if (mile <= a[0][0]) art = a[0][1];
+  else {
+    for (let i = 1; i < a.length; i++) {
+      if (mile <= a[i][0]) {
+        const t = (mile - a[i - 1][0]) / (a[i][0] - a[i - 1][0]);
+        art = a[i - 1][1] + t * (a[i][1] - a[i - 1][1]);
+        break;
+      }
+    }
+  }
+  const { top, bottom, artMiles } = ELEVATION_LAYOUT;
+  return top + ((bottom - top) * art) / artMiles;
+}
 
 /** Horizontal scale that fits the artwork's 1500' to 12,000' onto the grid. */
 export const ELEVATION_SCALE_X =

@@ -11,7 +11,7 @@ import idahoLabelSvg from '../assets/map/labels/idaho.svg?raw';
 import montanaLabelSvg from '../assets/map/labels/montana.svg?raw';
 import newMexicoLabelSvg from '../assets/map/labels/new-mexico.svg?raw';
 import wyomingLabelSvg from '../assets/map/labels/wyoming.svg?raw';
-import { ELEVATION_LAYOUT, ELEVATION_LINE, ELEVATION_SCALE_X } from '../data/elevationGeometry';
+import { ELEVATION_LAYOUT, ELEVATION_LINE, ELEVATION_SCALE_X, mileToProfileY } from '../data/elevationGeometry';
 import { MAP_LAYOUT, TOWN_ANCHORS } from '../data/mapGeometry';
 import { MAP_STATES, STATES_OUTLINE } from '../data/mapStates';
 import { ROUTE_POIS, type RoutePoi } from '../data/passes';
@@ -166,8 +166,7 @@ function pointInPolygon([x, y]: [number, number], poly: [number, number][]) {
 
 /** Route mile to a point on the elevation profile line. */
 function mileToElevationPoint(mile: number): [number, number] {
-  const { top, bottom, totalMiles } = ELEVATION_LAYOUT;
-  const y = top + ((bottom - top) * Math.max(0, Math.min(totalMiles, mile))) / totalMiles;
+  const y = mileToProfileY(mile);
   const line = ELEVATION_LINE;
   const fit = (x: number) => ELEVATION_LAYOUT.artLeft + (x - ELEVATION_LAYOUT.artLeft) * ELEVATION_SCALE_X;
   if (y <= line[0][1]) return [fit(line[0][0]), y];

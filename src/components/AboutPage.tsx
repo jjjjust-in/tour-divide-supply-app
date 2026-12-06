@@ -1,3 +1,4 @@
+import { ROUTE_TOTAL_MILES } from '../utils/direction';
 import { ChevronLeft, Download, Upload, Trash2, RotateCcw, Instagram, Mail } from 'lucide-react';
 import { socialLinks } from '../data/social';
 import svgPaths from '../imports/svg-do3t78tvh5';
@@ -211,7 +212,7 @@ export function AboutPage({
                 a bikepacker and product designer with over 5000 miles on the Tour Divide route.
               </p>
               <p className="text-[14px] leading-relaxed">
-                After planning and riding the 2745 miles from Canada to Mexico, Justin built this app to help
+                After planning and riding the {ROUTE_TOTAL_MILES} miles from Canada to Mexico, Justin built this app to help
                 future riders organize their notes and track resupply points. It isn&apos;t a replacement for
                 RideWithGPS or your Garmin. It&apos;s a starting place to fill with your own notes and memories.
               </p>
