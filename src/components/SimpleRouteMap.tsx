@@ -74,7 +74,7 @@ function ItineraryRow({
   onDeleteResupply: (resupplyId: string) => void;
   onEditResupply: (resupplyId: string, resupply: Omit<Resupply, 'id' | 'townId' | 'timestamp'>) => void;
 }) {
-  const [activeTab, setActiveTab] = useState<'notes' | 'resupplies'>('resupplies');
+  const [activeTab, setActiveTab] = useState<'notes' | ResupplyKind>('resupply');
   const [showNoteForm, setShowNoteForm] = useState(false);
   const [showResupplyForm, setShowResupplyForm] = useState(false);
   const [newNote, setNewNote] = useState('');
@@ -100,7 +100,7 @@ function ItineraryRow({
     if (isClickable && linkedTownId) {
       onExpandedChange(!isExpanded);
       if (!isExpanded) {
-        setActiveTab('resupplies');
+        setActiveTab('resupply');
         setShowNoteForm(false);
         setShowResupplyForm(false);
       }
@@ -111,7 +111,7 @@ function ItineraryRow({
     e.stopPropagation();
     onExpandedChange(!isExpanded);
     if (!isExpanded) {
-      setActiveTab('resupplies');
+      setActiveTab('resupply');
       setShowNoteForm(false);
       setShowResupplyForm(false);
     }
@@ -126,7 +126,11 @@ function ItineraryRow({
   })() : null;
 
   const townNotes = town ? notes.filter(note => note.townId === town.id) : [];
-  const townResupplies = town ? resupplies.filter(resupply => resupply.townId === town.id) : [];
+  const townStops = town ? resupplies.filter(resupply => resupply.townId === town.id) : [];
+  const countOf = (kind: ResupplyKind) => townStops.filter(r => kindOf(r) === kind).length;
+  // Resupply and Lodging tabs share one list and form, filtered by kind
+  const stopKind: ResupplyKind = activeTab === 'notes' ? 'resupply' : activeTab;
+  const townResupplies = townStops.filter(r => kindOf(r) === stopKind);
 
   const handleSubmitNote = (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,7 +144,7 @@ function ItineraryRow({
   const handleSubmitResupply = (e: React.FormEvent) => {
     e.preventDefault();
     if (newResupply.name.trim() && town) {
-      onAddResupply(town.id, newResupply);
+      onAddResupply(town.id, { ...newResupply, kind: stopKind });
       setNewResupply({ kind: 'resupply', name: '', hours: '', phone: '', address: '' });
       setShowResupplyForm(false);
     }
@@ -289,27 +293,31 @@ function ItineraryRow({
             {/* Tabs */}
             <div className="pt-2 border-t border-[#40c8ef]/20 space-y-3">
               <div className="flex gap-1">
-                <button
-                  onClick={() => {
-                    setActiveTab('resupplies');
-                    setShowNoteForm(false);
-                    setShowResupplyForm(false);
-                  }}
-                  className={`flex-1 px-2 py-2 text-[12px] font-display font-medium uppercase tracking-[-0.2px] rounded transition-colors flex items-center justify-center gap-1 ${
-                    activeTab === 'resupplies'
-                      ? 'bg-[#40c8ef] text-white'
-                      : 'bg-gray-200 text-black hover:bg-gray-300'
-                  }`}
-                >
-                  Resupplies ({townResupplies.length})
-                </button>
+                {(['resupply', 'lodging'] as const).map(kind => (
+                  <button
+                    key={kind}
+                    onClick={() => {
+                      setActiveTab(kind);
+                      setShowNoteForm(false);
+                      setShowResupplyForm(false);
+                    }}
+                    className={`flex-1 min-w-0 px-1.5 py-2 text-[12px] font-display font-medium uppercase tracking-[-0.2px] rounded transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${
+                      activeTab === kind
+                        ? 'bg-[#40c8ef] text-white'
+                        : 'bg-gray-200 text-black hover:bg-gray-300'
+                    }`}
+                  >
+                    <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: RESUPPLY_KINDS[kind].color }} />
+                    {RESUPPLY_KINDS[kind].tab} ({countOf(kind)})
+                  </button>
+                ))}
                 <button
                   onClick={() => {
                     setActiveTab('notes');
                     setShowNoteForm(false);
                     setShowResupplyForm(false);
                   }}
-                  className={`flex-1 px-2 py-2 text-[12px] font-display font-medium uppercase tracking-[-0.2px] rounded transition-colors flex items-center justify-center gap-1 ${
+                  className={`flex-1 min-w-0 px-1.5 py-2 text-[12px] font-display font-medium uppercase tracking-[-0.2px] rounded transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${
                     activeTab === 'notes'
                       ? 'bg-[#40c8ef] text-white'
                       : 'bg-gray-200 text-black hover:bg-gray-300'
@@ -424,11 +432,11 @@ function ItineraryRow({
                 </div>
               )}
 
-              {/* Resupplies Tab Content */}
-              {activeTab === 'resupplies' && (
+              {/* Resupply and Lodging Tab Content */}
+              {activeTab !== 'notes' && (
                 <div className="space-y-2">
                   {townResupplies.length === 0 ? (
-                    <p className="text-[13px] text-black italic leading-[120%]">No resupplies yet</p>
+                    <p className="text-[13px] text-black italic leading-[120%]">{stopKind === 'lodging' ? 'No lodging yet' : 'No resupplies yet'}</p>
                   ) : (
                     townResupplies.map(resupply => (
                       <div
@@ -544,19 +552,15 @@ function ItineraryRow({
                       className="w-full bg-[#40c8ef] text-white py-2.5 px-2 rounded hover:bg-[#00B6EB] transition-colors flex items-center justify-center gap-1 text-[11px] font-display font-medium uppercase tracking-[-0.2px]"
                     >
                       <Plus size={10} />
-                      Add Resupply
+                      Add {RESUPPLY_KINDS[stopKind].label}
                     </button>
                   ) : (
                     <form onSubmit={handleSubmitResupply} className="space-y-1.5">
-                      <ResupplyKindToggle
-                        value={newResupply.kind}
-                        onChange={(kind) => setNewResupply({ ...newResupply, kind })}
-                      />
                       <input
                         type="text"
                         value={newResupply.name}
                         onChange={(e) => setNewResupply({ ...newResupply, name: e.target.value })}
-                        placeholder={newResupply.kind === 'lodging' ? 'Motel, cabin or campground *' : 'Store name *'}
+                        placeholder={stopKind === 'lodging' ? 'Motel, cabin or campground *' : 'Store name *'}
                         className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
                         required
                         autoFocus
