@@ -131,7 +131,7 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                     >
                       {isDone ? (
                         <span
-                          className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 pt-2.5 pb-3 text-[#231F20]"
+                          className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 pt-4 pb-2.5 text-[#231F20]"
                           style={dots}
                         >
                           <span className="font-display font-bold uppercase text-[10px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
@@ -141,10 +141,10 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                       ) : (
                         // Laid out exactly like a done stamp (same padding, name, art box and a hidden place line),
                         // so the artwork sits at the same size and spot; the square frames it
-                        <span className="flex aspect-[3/4] flex-col items-center justify-between text-center px-2 pt-2.5 pb-3 text-[#231F20]">
+                        <span className="flex aspect-[3/4] flex-col items-center justify-between text-center px-2 pt-4 pb-2.5 text-[#231F20]">
                           <span className="font-display font-bold uppercase text-[10px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
                           <span className="relative w-[58%] max-w-[54px] aspect-square">
-                            <span aria-hidden="true" className="absolute -inset-[4px] rounded-md border-2 border-[#40C8EF] bg-white" />
+                            <span aria-hidden="true" className="absolute -inset-[3px] rounded-md border-2 border-[#40C8EF] bg-white" />
                             <img src={artFor(m.id)} alt="" className="relative w-full h-full object-contain" />
                           </span>
                           <span aria-hidden="true" className="invisible font-display font-medium uppercase text-[9px] leading-tight">Jun 1, 2027</span>
