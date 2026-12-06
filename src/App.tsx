@@ -19,6 +19,7 @@ import { loadSession, saveSession, type ActivePage } from './utils/session';
 import { Plus, Clock, Check } from 'lucide-react';
 import { MapPage } from './components/MapPage';
 import { Wordmark } from './components/Wordmark';
+import { PortraitLock } from './components/PortraitLock';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.png';
 import svgPaths from './imports/svg-do3t78tvh5';
@@ -247,6 +248,7 @@ export default function App() {
 
   return (
     <div className="relative w-full h-screen overflow-hidden bg-white">
+      <PortraitLock />
       <AnimatePresence>
         {showSplash && (
           <SplashScreen
