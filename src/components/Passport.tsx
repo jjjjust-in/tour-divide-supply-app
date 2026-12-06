@@ -219,16 +219,18 @@ function StampSheet({
         </button>
 
         <div className="flex gap-4 items-start pr-8">
-          {/* The stamp itself, small */}
-          <span className="stamp-edge shrink-0 w-[72px]">
-            <span
-              className="stamp-perf flex aspect-[3/4] flex-col items-center justify-center gap-1 p-2 bg-white"
-              style={doneAtTime ? dots : undefined}
-            >
-              <span className="font-display font-bold uppercase text-[8px] leading-[1.1] text-center text-[#231F20]">{item.name}</span>
-              <img src={artFor(item.id)} alt="" className="w-[60%] aspect-square object-contain" />
+          {/* Just the artwork: on a stamp once done, in the rounded square until then (the title is beside it) */}
+          {doneAtTime ? (
+            <span className="stamp-edge shrink-0 w-[72px]">
+              <span className="stamp-perf flex aspect-[3/4] items-center justify-center" style={dots}>
+                <img src={artFor(item.id)} alt="" className="w-[70%] aspect-square object-contain" />
+              </span>
             </span>
-          </span>
+          ) : (
+            <span className="shrink-0 w-[72px] aspect-square flex items-center justify-center rounded-md border-2 border-[#40C8EF] bg-white">
+              <img src={artFor(item.id)} alt="" className="w-[78%] aspect-square object-contain" />
+            </span>
+          )}
           <div className="min-w-0 pt-1">
             <h2 id="stamp-title" className="font-display font-bold uppercase text-[20px] leading-[1.1] tracking-[-0.36px] text-black">
               {item.name}
