@@ -1,21 +1,30 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { MUST_DOS } from '../data/mustDos';
+import { createPortal } from 'react-dom';
+import { ChevronDown, X } from 'lucide-react';
+import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.png';
+import { MUST_DOS, type MustDo } from '../data/mustDos';
 import { loadMustDoStamps, saveMustDoStamps } from '../utils/mustDos';
+import { rideMile, type RideDirection } from '../utils/direction';
+import { formatNumber } from '../utils/measurements';
 
 interface PassportProps {
   year: number;
+  direction: RideDirection;
   /** Opens the Your Ride page (numbers and recap) */
   onOpenRide: () => void;
 }
 
-const stampDate = (t: number) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const dots = { backgroundImage: `url(${navBgPattern})`, backgroundSize: '300px 300px', backgroundPosition: 'center' };
+const doneAt = (t: number) =>
+  new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-// Passport: a closed dropdown on the Journal page. Inside, the nine Divide
-// must-dos to stamp by tapping, then the button to that year's ride.
-export function Passport({ year, onOpenRide }: PassportProps) {
+// Passport: a closed dropdown on the Journal page. Inside, a sheet of nine
+// must-do stamps (done ones fill with the dot pattern) and the button to that
+// year's ride. Tapping a stamp opens its detail sheet, where it's marked done.
+export function Passport({ year, direction, onOpenRide }: PassportProps) {
   const [open, setOpen] = useState(false);
   const [stamps, setStamps] = useState(() => loadMustDoStamps(year));
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   // A new year is a new passport
   useEffect(() => setStamps(loadMustDoStamps(year)), [year]);
@@ -29,6 +38,7 @@ export function Passport({ year, onOpenRide }: PassportProps) {
   };
 
   const done = MUST_DOS.filter((m) => stamps[m.id]).length;
+  const detail = MUST_DOS.find((m) => m.id === detailId) ?? null;
 
   return (
     <div className="border-2 border-[#40C8EF] rounded-lg bg-white overflow-hidden">
@@ -45,41 +55,24 @@ export function Passport({ year, onOpenRide }: PassportProps) {
 
       {open && (
         <div id="passport-panel" className="border-t-2 border-[#40C8EF] p-2 space-y-2">
-          <ul className="grid grid-cols-3 gap-2 p-0.5" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} stamped`}>
+          {/* A sheet of stamps: no gaps, so the perforations meet */}
+          <ul className="grid grid-cols-3 p-px" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} done`}>
             {MUST_DOS.map((m) => {
-              const at = stamps[m.id];
+              const isDone = !!stamps[m.id];
               return (
                 <li key={m.id}>
                   <button
-                    onClick={() => toggle(m.id)}
-                    aria-pressed={!!at}
-                    aria-label={`${m.name}, ${m.where}${at ? `, stamped ${stampDate(at)}` : ''}`}
+                    onClick={() => setDetailId(m.id)}
+                    aria-haspopup="dialog"
+                    aria-label={`${m.name}${isDone ? ', done' : ''}`}
                     className="stamp-edge block w-full touch-manipulation"
                   >
-                    {/* A vertical postage stamp: perforated edge, inner frame, postmark once stamped */}
                     <span
-                      className={`stamp-perf relative block aspect-[3/4] p-[5px] transition-colors ${
-                        at ? 'bg-[#40C8EF] text-white' : 'bg-white text-[#231F20] hover:bg-[#F5FCFF]'
-                      }`}
+                      className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 py-3 bg-white text-[#231F20]"
+                      style={isDone ? dots : undefined}
                     >
-                      <span
-                        className={`relative h-full flex flex-col items-center justify-between text-center px-1 py-2 border overflow-hidden ${
-                          at ? 'border-white/70' : 'border-[#40C8EF]'
-                        }`}
-                      >
-                        <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
-                        {/* Once stamped, the postmark takes the place line's spot */}
-                        <span className={`text-[10px] leading-tight text-[#231F20]/55 ${at ? 'invisible' : ''}`}>{m.where}</span>
-                        {at && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute left-1/2 top-[68%] w-[60%] aspect-square -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-full border-2 border-white flex flex-col items-center justify-center font-display font-bold uppercase leading-none text-white"
-                          >
-                            <span className="text-[11px]">{stampDate(at)}</span>
-                            <span className="text-[8px] mt-0.5 opacity-80">{new Date(at).getFullYear()}</span>
-                          </span>
-                        )}
-                      </span>
+                      <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
+                      <span className="text-[10px] leading-tight text-[#231F20]/60">{m.where}</span>
                     </span>
                   </button>
                 </li>
@@ -94,6 +87,101 @@ export function Passport({ year, onOpenRide }: PassportProps) {
           </button>
         </div>
       )}
+
+      {detail && (
+        <StampSheet
+          item={detail}
+          mile={rideMile(detail.mile, direction)}
+          doneAtTime={stamps[detail.id] ?? null}
+          onToggle={() => toggle(detail.id)}
+          onClose={() => setDetailId(null)}
+        />
+      )}
     </div>
+  );
+}
+
+function StampSheet({
+  item,
+  mile,
+  doneAtTime,
+  onToggle,
+  onClose,
+}: {
+  item: MustDo;
+  mile: number;
+  doneAtTime: number | null;
+  onToggle: () => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  // Portal to <body> so the page transition's layer can't put the nav on top of it
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stamp-title"
+        className="relative w-full max-w-lg bg-white rounded-t-2xl shadow-2xl px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-2 top-2 w-11 h-11 flex items-center justify-center text-black/60 hover:text-black transition-colors touch-manipulation"
+        >
+          <X size={22} />
+        </button>
+
+        <div className="flex gap-4 items-start pr-8">
+          {/* The stamp itself, small */}
+          <span className="stamp-edge shrink-0 w-[72px]">
+            <span
+              className="stamp-perf flex aspect-[3/4] items-center justify-center p-2 bg-white"
+              style={doneAtTime ? dots : undefined}
+            >
+              <span className="font-display font-bold uppercase text-[8px] leading-[1.1] text-center text-[#231F20]">{item.name}</span>
+            </span>
+          </span>
+          <div className="min-w-0 pt-1">
+            <h2 id="stamp-title" className="font-display font-bold uppercase text-[20px] leading-[1.1] tracking-[-0.36px] text-black">
+              {item.name}
+            </h2>
+            <p className="mt-1 font-display font-medium uppercase text-[12px] tracking-[-0.2px] text-black/60">
+              {item.where} · Mile {formatNumber(mile)}
+            </p>
+          </div>
+        </div>
+
+        <p className="mt-4 text-[15px] leading-relaxed text-[#231F20]">{item.about}</p>
+
+        <div className="mt-5 space-y-2">
+          {doneAtTime ? (
+            <>
+              <p className="text-[13px] text-[#231F20]/70">Done {doneAtTime && doneAt(doneAtTime)}</p>
+              <button
+                onClick={onToggle}
+                className="w-full h-12 border-2 border-[#40C8EF] bg-white text-[#40C8EF] rounded-lg hover:bg-[#F5FCFF] transition-colors font-display font-medium uppercase text-[13px] tracking-[-0.2px]"
+              >
+                Undo
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={onToggle}
+              className="w-full h-12 bg-[#40C8EF] text-white rounded-lg hover:bg-[#00B6EB] transition-colors font-display font-medium uppercase text-[13px] tracking-[-0.2px]"
+            >
+              Mark as done
+            </button>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }

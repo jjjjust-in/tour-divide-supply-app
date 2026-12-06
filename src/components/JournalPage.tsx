@@ -172,7 +172,7 @@ export function JournalPage({ direction, journalEntries, towns, resupplies, onDe
           </div>
 
           {/* Passport: the nine must-dos, and the button to Your Ride (numbers and recap) */}
-          <Passport year={rideYear} onOpenRide={() => setShowRide(true)} />
+          <Passport year={rideYear} direction={direction} onOpenRide={() => setShowRide(true)} />
         </div>
       }
     >

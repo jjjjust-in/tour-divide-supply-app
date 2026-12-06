@@ -1,21 +1,79 @@
 // The Passport: nine things every Divide rider should do. Edit freely; the
 // ids are what riders' stamps are saved under, so keep an id once it ships.
+// `mile` is the southbound route mile (the app flips it for northbound riders).
 
 export interface MustDo {
   id: string;
   name: string;
   /** Short line under the name */
   where: string;
+  mile: number;
+  /** A sentence or two for the stamp's detail sheet */
+  about: string;
 }
 
 export const MUST_DOS: MustDo[] = [
-  { id: 'banff', name: 'Roll out of Banff', where: 'AB' },
-  { id: 'roosville', name: 'Cross at Roosville', where: 'US border' },
-  { id: 'red-meadow', name: 'Red Meadow Lake', where: 'MT' },
-  { id: 'fleecer', name: 'Fleecer Ridge', where: 'MT' },
-  { id: 'basin', name: 'The Great Divide Basin', where: 'WY' },
-  { id: 'brush-mountain', name: 'Brush Mountain Lodge', where: 'CO' },
-  { id: 'indiana-pass', name: 'Indiana Pass', where: 'High point, CO' },
-  { id: 'toaster-house', name: 'The Toaster House', where: 'Pie Town, NM' },
-  { id: 'antelope-wells', name: 'Antelope Wells', where: 'NM' },
+  {
+    id: 'banff',
+    name: 'Roll out of Banff',
+    where: 'AB',
+    mile: 0,
+    about: 'Where it all starts. The Grand Depart leaves Banff the second Friday of June, and Canada to Mexico is all that is left.',
+  },
+  {
+    id: 'roosville',
+    name: 'Cross at Roosville',
+    where: 'US border',
+    mile: 265,
+    about: 'The US border crossing just north of Eureka, Montana. Have your passport where you can reach it.',
+  },
+  {
+    id: 'red-meadow',
+    name: 'Red Meadow Lake',
+    where: 'MT',
+    mile: 343,
+    about: 'A high lake in the Whitefish Range between Whitefish and Polebridge. Snow can hang on up here well into June.',
+  },
+  {
+    id: 'fleecer',
+    name: 'Fleecer Ridge',
+    where: 'MT',
+    mile: 756,
+    about: 'The steep, loose descent before Wise River. Plenty of riders walk it, and there is no shame in that.',
+  },
+  {
+    id: 'basin',
+    name: 'The Great Divide Basin',
+    where: 'WY',
+    mile: 1310,
+    about: 'High desert from Atlantic City to Wamsutter, about 95 miles with no services. Carry the water and food to cross it.',
+  },
+  {
+    id: 'brush-mountain',
+    name: 'Brush Mountain Lodge',
+    where: 'CO',
+    mile: 1500,
+    about: 'A legendary rider stop just into Colorado, between Wamsutter and Steamboat Springs.',
+  },
+  {
+    id: 'indiana-pass',
+    name: 'Indiana Pass',
+    where: 'High point, CO',
+    mile: 1981,
+    about: "The highest point on the route at 11,958 feet, on the climb from Del Norte toward Platoro.",
+  },
+  {
+    id: 'toaster-house',
+    name: 'The Toaster House',
+    where: 'Pie Town, NM',
+    mile: 2385,
+    about: 'An open house for hikers and riders in Pie Town, New Mexico. Leave it better than you found it.',
+  },
+  {
+    id: 'antelope-wells',
+    name: 'Antelope Wells',
+    where: 'NM',
+    mile: 2700,
+    about: 'The finish, at the Mexico border. Take the photo by the sign.',
+  },
 ];
