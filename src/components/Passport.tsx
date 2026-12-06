@@ -130,22 +130,23 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                     >
                       {isDone ? (
                         <span
-                          className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 py-3 text-[#231F20]"
+                          className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 pt-2.5 pb-3 text-[#231F20]"
                           style={dots}
                         >
                           <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
-                          <img src={artFor(m.id)} alt="" className="w-[70%] max-w-[64px] aspect-square object-contain" />
+                          <img src={artFor(m.id)} alt="" className="w-[58%] max-w-[54px] aspect-square object-contain" />
                           <span className="text-[10px] leading-tight text-[#231F20]/60">{m.where}</span>
                         </span>
                       ) : (
-                        // Same 3:4 cell as a stamp; the square sits inside it with room for a three-line name above
-                        <span className="flex aspect-[3/4] flex-col items-center text-center text-[#231F20] px-[7%] pb-[7%]">
-                          <span className="flex-1 min-h-0 flex items-end justify-center pb-1.5 font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">
-                            {m.name}
+                        // Laid out exactly like a done stamp (same padding, name, art box and a hidden place line),
+                        // so the artwork sits at the same size and spot; the square frames it
+                        <span className="flex aspect-[3/4] flex-col items-center justify-between text-center px-2 pt-2.5 pb-3 text-[#231F20]">
+                          <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
+                          <span className="relative w-[58%] max-w-[54px] aspect-square">
+                            <span aria-hidden="true" className="absolute -inset-[4px] border-2 border-[#40C8EF] bg-white" />
+                            <img src={artFor(m.id)} alt="" className="relative w-full h-full object-contain" />
                           </span>
-                          <span className="aspect-square w-full shrink-0 flex items-center justify-center border-2 border-[#40C8EF] bg-white hover:bg-[#F5FCFF] transition-colors">
-                            <img src={artFor(m.id)} alt="" className="w-[62%] aspect-square object-contain" />
-                          </span>
+                          <span className="invisible text-[10px] leading-tight">{m.where}</span>
                         </span>
                       )}
                     </button>
