@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { MUST_DOS } from '../data/mustDos';
 import { loadMustDoStamps, saveMustDoStamps } from '../utils/mustDos';
 
@@ -45,7 +45,7 @@ export function Passport({ year, onOpenRide }: PassportProps) {
 
       {open && (
         <div id="passport-panel" className="border-t-2 border-[#40C8EF] p-2 space-y-2">
-          <ul className="grid grid-cols-3 gap-1.5" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} stamped`}>
+          <ul className="grid grid-cols-3 gap-2 p-0.5" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} stamped`}>
             {MUST_DOS.map((m) => {
               const at = stamps[m.id];
               return (
@@ -53,19 +53,34 @@ export function Passport({ year, onOpenRide }: PassportProps) {
                   <button
                     onClick={() => toggle(m.id)}
                     aria-pressed={!!at}
-                    className={`w-full aspect-square rounded-md border-2 border-[#40C8EF] p-1.5 flex flex-col items-center justify-center text-center gap-1 transition-colors touch-manipulation ${
-                      at ? 'bg-[#40C8EF] text-white' : 'bg-white text-[#231F20] hover:bg-[#F5FCFF]'
-                    }`}
+                    aria-label={`${m.name}, ${m.where}${at ? `, stamped ${stampDate(at)}` : ''}`}
+                    className="stamp-edge block w-full touch-manipulation"
                   >
-                    <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
-                    {at ? (
-                      <span className="flex items-center gap-0.5 font-display font-medium uppercase text-[10px]">
-                        <Check size={11} strokeWidth={3} aria-hidden="true" />
-                        {stampDate(at)}
+                    {/* A vertical postage stamp: perforated edge, inner frame, postmark once stamped */}
+                    <span
+                      className={`stamp-perf relative block aspect-[3/4] p-[5px] transition-colors ${
+                        at ? 'bg-[#40C8EF] text-white' : 'bg-white text-[#231F20] hover:bg-[#F5FCFF]'
+                      }`}
+                    >
+                      <span
+                        className={`relative h-full flex flex-col items-center justify-between text-center px-1 py-2 border overflow-hidden ${
+                          at ? 'border-white/70' : 'border-[#40C8EF]'
+                        }`}
+                      >
+                        <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
+                        {/* Once stamped, the postmark takes the place line's spot */}
+                        <span className={`text-[10px] leading-tight text-[#231F20]/55 ${at ? 'invisible' : ''}`}>{m.where}</span>
+                        {at && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-1/2 top-[68%] w-[60%] aspect-square -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-full border-2 border-white flex flex-col items-center justify-center font-display font-bold uppercase leading-none text-white"
+                          >
+                            <span className="text-[11px]">{stampDate(at)}</span>
+                            <span className="text-[8px] mt-0.5 opacity-80">{new Date(at).getFullYear()}</span>
+                          </span>
+                        )}
                       </span>
-                    ) : (
-                      <span className="text-[10px] leading-tight text-[#231F20]/55">{m.where}</span>
-                    )}
+                    </span>
                   </button>
                 </li>
               );

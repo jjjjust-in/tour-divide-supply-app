@@ -166,3 +166,21 @@ html {
     display: flex;
   }
 }
+
+/* Passport stamps: a postage stamp's perforated edge. The first mask layer
+   punches a hole every --s along the edges (and everywhere else); the second
+   fills the inside back in, so only the edge notches remain. */
+.stamp-perf {
+  --r: 3px;
+  --s: 9px;
+  -webkit-mask:
+    radial-gradient(circle var(--r), #0000 96%, #000) calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s) round,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat;
+  mask:
+    radial-gradient(circle var(--r), #0000 96%, #000) calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s) round,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat;
+}
+/* A 1px outline that follows the perforations, drawn on the stamp's wrapper */
+.stamp-edge {
+  filter: drop-shadow(1px 0 0 #40c8ef) drop-shadow(-1px 0 0 #40c8ef) drop-shadow(0 1px 0 #40c8ef) drop-shadow(0 -1px 0 #40c8ef);
+}
