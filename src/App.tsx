@@ -11,6 +11,7 @@ import { towns } from './data/towns';
 import { sampleResupplies } from './data/sampleResupplies';
 import { sampleJournalEntries } from './data/sampleJournalEntries';
 import type { Note, Resupply, JournalEntry } from './types';
+import { cleanStop } from './utils/resupplyKind';
 import type { MeasurementSystem } from './utils/measurements';
 import { inRideOrder, loadDirection, saveDirection, type RideDirection } from './utils/direction';
 import { loadCollection, saveCollection, requestPersistentStorage, STORAGE_KEYS } from './utils/storage';
@@ -191,7 +192,7 @@ export default function App() {
     const newResupply: Resupply = {
       id: `resupply-${Date.now()}-${Math.random()}`,
       townId,
-      ...resupply,
+      ...cleanStop(resupply),
       timestamp: Date.now(),
     };
     setResupplies(prev => [...prev, newResupply]);
@@ -207,7 +208,7 @@ export default function App() {
   const handleEditResupply = (resupplyId: string, updatedResupply: Omit<Resupply, 'id' | 'townId' | 'timestamp'>) => {
     setResupplies(prev => prev.map(resupply =>
       resupply.id === resupplyId
-        ? { ...resupply, ...updatedResupply, timestamp: Date.now() }
+        ? { ...resupply, ...cleanStop(updatedResupply), timestamp: Date.now() }
         : resupply
     ));
   };

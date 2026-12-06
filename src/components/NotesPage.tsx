@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.png';
 import type { Note, Resupply, Town } from '../types';
-import { RESUPPLY_KINDS, kindOf } from '../utils/resupplyKind';
+import { RESUPPLY_KINDS, kindOf, filled } from '../utils/resupplyKind';
 import type { MeasurementSystem } from '../utils/measurements';
 import { Search, Trash2, Edit2, Check, X, Clock } from 'lucide-react';
 
@@ -161,7 +161,9 @@ export function NotesPage({
               {getTownName(rs.townId)} · {RESUPPLY_KINDS[kindOf(rs)].label}
             </button>
             <p className="text-sm font-medium text-gray-800">{rs.name}</p>
-            <p className="text-xs text-gray-500">{kindOf(rs) === 'lodging' ? rs.price : rs.hours}</p>
+            {filled(kindOf(rs) === 'lodging' ? rs.price : rs.hours) && (
+              <p className="text-xs text-gray-500">{filled(kindOf(rs) === 'lodging' ? rs.price : rs.hours)}</p>
+            )}
             <div className="flex items-center justify-end mt-2">
               <button onClick={() => onDeleteResupply(rs.id)} className="text-gray-300 hover:text-red-400">
                 <Trash2 size={12} />

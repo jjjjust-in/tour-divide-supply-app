@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.png';
 import type { Note, Resupply, Town } from '../types';
+import { filled } from '../utils/resupplyKind';
 import type { MeasurementSystem } from '../utils/measurements';
 import { milesToKm } from '../utils/measurements';
 import { X, Plus, Trash2, Edit2, Check, ShoppingCart } from 'lucide-react';
@@ -66,8 +67,8 @@ export function NotesPanel({
     if (newResupplyName.trim()) {
       onAddResupply(selectedTown.id, {
         name: newResupplyName.trim(),
-        hours: newResupplyHours.trim() || 'Hours unknown',
-        phone: 'No phone',
+        hours: newResupplyHours.trim(),
+        phone: '',
         address: '',
       });
       setNewResupplyName('');
@@ -167,7 +168,7 @@ export function NotesPanel({
                     <ShoppingCart size={14} className="text-[#febc12] flex-shrink-0 mt-1" />
                     <div>
                       <div className="font-medium text-sm text-gray-900">{rs.name}</div>
-                      <div className="text-xs text-gray-500">{rs.hours}</div>
+                      {filled(rs.hours) && <div className="text-xs text-gray-500">{filled(rs.hours)}</div>}
                     </div>
                   </div>
                   <button onClick={() => onDeleteResupply(rs.id)} className="text-gray-300 hover:text-red-400">

@@ -59,8 +59,8 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
         name: resupply.name.trim(),
         ...(resupply.kind === 'lodging'
           ? { hours: '', price: resupply.price.trim() }
-          : { hours: resupply.hours.trim() || 'Hours unknown' }),
-        phone: resupply.phone.trim() || 'No phone',
+          : { hours: resupply.hours.trim() }),
+        phone: resupply.phone.trim(),
         address: resupply.address.trim(),
       });
       onClose();

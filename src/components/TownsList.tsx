@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.png';
 import type { Town, Note, Resupply } from '../types';
+import { filled } from '../utils/resupplyKind';
 import { formatDistance, formatElevation, formatNumber } from '../utils/measurements';
 import type { MeasurementSystem } from '../utils/measurements';
 import { X, Clock, Search, Plus, Trash2, Edit2, Check, ShoppingCart } from 'lucide-react';
@@ -62,7 +63,7 @@ export function TownsList({
 
   const handleAddResupply = (townId: string) => {
     if (newResupplyName.trim()) {
-      onAddResupply(townId, { name: newResupplyName.trim(), hours: 'Hours unknown', phone: 'No phone', address: '' });
+      onAddResupply(townId, { name: newResupplyName.trim(), hours: '', phone: '', address: '' });
       setNewResupplyName('');
       setAddingResupplyFor(null);
     }
@@ -264,7 +265,7 @@ export function TownsList({
                           <div key={rs.id} className="bg-white rounded-lg p-2 border border-gray-100 flex items-start justify-between">
                             <div>
                               <div className="font-medium text-xs text-gray-900">{rs.name}</div>
-                              <div className="text-[10px] text-gray-500">{rs.hours}</div>
+                              {filled(rs.hours) && <div className="text-[10px] text-gray-500">{filled(rs.hours)}</div>}
                             </div>
                             <button onClick={() => onDeleteResupply(rs.id)} className="text-gray-300 hover:text-red-400 flex-shrink-0">
                               <Trash2 size={10} />

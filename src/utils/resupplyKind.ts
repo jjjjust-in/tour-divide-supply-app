@@ -11,3 +11,21 @@ export const RESUPPLY_KIND_ORDER: ResupplyKind[] = ['resupply', 'lodging'];
 
 /** Entries saved before lodging existed have no kind, so they read as resupplies. */
 export const kindOf = (r: Pick<Resupply, 'kind'>): ResupplyKind => r.kind ?? 'resupply';
+
+/** Stand-ins older versions saved for empty fields. They count as not filled in. */
+const EMPTY_STAND_INS = new Set(['hours unknown', 'no phone']);
+
+/** A field's value to show, or '' when it was left empty. */
+export const filled = (value: string | undefined): string => {
+  const v = (value ?? '').trim();
+  return EMPTY_STAND_INS.has(v.toLowerCase()) ? '' : v;
+};
+
+/** Trims every text field and drops stand-ins, so empty fields save as empty. */
+export function cleanStop<T extends Partial<Pick<Resupply, 'name' | 'hours' | 'price' | 'phone' | 'address'>>>(stop: T): T {
+  const out = { ...stop };
+  for (const key of ['name', 'hours', 'price', 'phone', 'address'] as const) {
+    if (typeof out[key] === 'string') out[key] = filled(out[key]) as T[typeof key];
+  }
+  return out;
+}

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { PageLayout } from './PageLayout';
 import { inRideOrder, rideMile, routeLabel, type RideDirection } from '../utils/direction';
 import type { Note, Resupply, ResupplyKind } from '../types';
-import { RESUPPLY_KINDS, kindOf } from '../utils/resupplyKind';
+import { RESUPPLY_KINDS, kindOf, filled } from '../utils/resupplyKind';
 import { ResupplyKindToggle } from './ResupplyKindToggle';
 import { telHref } from '../utils/phone';
 
@@ -178,9 +178,9 @@ function ItineraryRow({
     setEditResupply({
       kind: kindOf(resupply),
       name: resupply.name,
-      hours: resupply.hours || '',
+      hours: filled(resupply.hours),
       price: resupply.price || '',
-      phone: resupply.phone || '',
+      phone: filled(resupply.phone),
       address: resupply.address || ''
     });
   };
@@ -514,19 +514,19 @@ function ItineraryRow({
                                 {resupply.name}
                               </h4>
                               {kindOf(resupply) === 'lodging' ? (
-                                resupply.price && (
+                                filled(resupply.price) && (
                                   <p className="text-[10px] text-black leading-[120%] mt-1">
-                                    <span className="font-display font-medium text-black">Price:</span> {resupply.price}
+                                    <span className="font-display font-medium text-black">Price:</span> {filled(resupply.price)}
                                   </p>
                                 )
                               ) : (
-                                resupply.hours && (
+                                filled(resupply.hours) && (
                                   <p className="text-[10px] text-black leading-[120%] mt-1">
-                                    <span className="font-display font-medium text-black">Hours:</span> {resupply.hours}
+                                    <span className="font-display font-medium text-black">Hours:</span> {filled(resupply.hours)}
                                   </p>
                                 )
                               )}
-                              {resupply.phone && (
+                              {filled(resupply.phone) && (
                                 <p className="text-[10px] text-black leading-[120%] mt-1">
                                   <span className="font-display font-medium text-black">Phone:</span>{' '}
                                   {telHref(resupply.phone) ? (
@@ -538,7 +538,7 @@ function ItineraryRow({
                                   )}
                                 </p>
                               )}
-                              {resupply.address && (
+                              {filled(resupply.address) && (
                                 <p className="text-[10px] text-black leading-[120%] mt-1">
                                   <span className="font-display font-medium text-black">Address:</span>{' '}
                                   <a
