@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, X } from 'lucide-react';
 import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.png';
@@ -26,6 +26,51 @@ interface PassportProps {
   onOpenRide: () => void;
 }
 
+// The sheet's perforated lines, drawn once over the 3 x 3 grid so every seam
+// is one line centered between two stamps. Same grid as .stamp-perf: each
+// stamp is 60 x 80 with a hole (radius 3.3) every 10 units on its edges.
+// Lines and hole arcs are drawn only around done stamps: between two done
+// stamps a hole is a full circle, next to an empty spot or the sheet's edge
+// only the part biting into the done stamp. All nine done = the full sheet.
+function sheetPath(done: boolean[]): string {
+  const W = 180, H = 240, CW = 60, CH = 80, S = 10, R = 3.3;
+  const isDone = (col: number, row: number) => col >= 0 && col < 3 && row >= 0 && row < 3 && done[row * 3 + col];
+  const pt = (cx: number, cy: number, deg: number) =>
+    [cx + R * Math.cos((deg * Math.PI) / 180), cy + R * Math.sin((deg * Math.PI) / 180)].map((n) => +n.toFixed(2));
+  // Clockwise quarter arc around a hole (0 = east, 90 = south)
+  const arc = (cx: number, cy: number, from: number) => {
+    const [x0, y0] = pt(cx, cy, from);
+    const [x1, y1] = pt(cx, cy, from + 90);
+    return `M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}`;
+  };
+  let d = '';
+  // Straight runs between holes, on any edge with a done stamp on either side
+  for (let x = 0; x <= W; x += CW)
+    for (let y = 0; y < H; y += S) {
+      const row = Math.floor(y / CH);
+      if (isDone(x / CW - 1, row) || isDone(x / CW, row)) d += `M${x} ${y + R}V${y + S - R}`;
+    }
+  for (let y = 0; y <= H; y += CH)
+    for (let x = 0; x < W; x += S) {
+      const col = Math.floor(x / CW);
+      if (isDone(col, y / CH - 1) || isDone(col, y / CH)) d += `M${x + R} ${y}H${x + S - R}`;
+    }
+  // Holes: a quarter arc into each done stamp that touches the hole
+  const holes = new Set<string>();
+  for (let x = 0; x <= W; x += CW) for (let y = 0; y <= H; y += S) holes.add(`${x},${y}`);
+  for (let y = 0; y <= H; y += CH) for (let x = 0; x <= W; x += S) holes.add(`${x},${y}`);
+  holes.forEach((h) => {
+    const [x, y] = h.split(',').map(Number);
+    const right = Math.floor(x / CW), left = Math.ceil(x / CW) - 1;
+    const below = Math.floor(y / CH), above = Math.ceil(y / CH) - 1;
+    if (isDone(right, below)) d += arc(x, y, 0);
+    if (isDone(left, below)) d += arc(x, y, 90);
+    if (isDone(left, above)) d += arc(x, y, 180);
+    if (isDone(right, above)) d += arc(x, y, 270);
+  });
+  return d;
+}
+
 const dots = { backgroundImage: `url(${navBgPattern})`, backgroundSize: '300px 300px', backgroundPosition: 'center' };
 const doneAt = (t: number) =>
   new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -50,6 +95,7 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
   };
 
   const done = MUST_DOS.filter((m) => stamps[m.id]).length;
+  const sheet = useMemo(() => sheetPath(MUST_DOS.map((m) => !!stamps[m.id])), [stamps]);
   const detail = MUST_DOS.find((m) => m.id === detailId) ?? null;
 
   return (
@@ -68,43 +114,49 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
       {open && (
         <div id="passport-panel" className="border-t-2 border-[#40C8EF] p-2 space-y-2">
           {/* A sheet of stamps: no gaps, so the perforations meet */}
-          {/* Not done: an icon square with the name above. Done: a perforated stamp filled with the dot pattern */}
-          <ul className="grid grid-cols-3 gap-x-2 gap-y-3 p-0.5" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} done`}>
-            {MUST_DOS.map((m) => {
-              const isDone = !!stamps[m.id];
-              return (
-                <li key={m.id} className="flex">
-                  <button
-                    onClick={() => setDetailId(m.id)}
-                    aria-haspopup="dialog"
-                    aria-label={`${m.name}${isDone ? ', done' : ''}`}
-                    className={`w-full touch-manipulation ${isDone ? 'stamp-edge' : ''}`}
-                  >
-                    {isDone ? (
-                      <span
-                        className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 py-3 text-[#231F20]"
-                        style={dots}
-                      >
-                        <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
-                        <img src={artFor(m.id)} alt="" className="w-[70%] max-w-[64px] aspect-square object-contain" />
-                        <span className="text-[10px] leading-tight text-[#231F20]/60">{m.where}</span>
-                      </span>
-                    ) : (
-                      // Same 3:4 footprint as a stamp; the square is a touch narrower so a three-line name fits above it
-                      <span className="flex aspect-[3/4] flex-col items-center text-center text-[#231F20]">
-                        <span className="flex-1 min-h-0 flex items-end justify-center pb-1.5 font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">
-                          {m.name}
+          {/* A sheet of stamps, no gaps. Not done: an icon square with the name above.
+              Done: a stamp filled with the dot pattern, perforations drawn on the layer above */}
+          <div className="relative p-px">
+            <ul className="grid grid-cols-3" aria-label={`Divide must-dos, ${done} of ${MUST_DOS.length} done`}>
+              {MUST_DOS.map((m) => {
+                const isDone = !!stamps[m.id];
+                return (
+                  <li key={m.id}>
+                    <button
+                      onClick={() => setDetailId(m.id)}
+                      aria-haspopup="dialog"
+                      aria-label={`${m.name}${isDone ? ', done' : ''}`}
+                      className="block w-full touch-manipulation"
+                    >
+                      {isDone ? (
+                        <span
+                          className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 py-3 text-[#231F20]"
+                          style={dots}
+                        >
+                          <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
+                          <img src={artFor(m.id)} alt="" className="w-[70%] max-w-[64px] aspect-square object-contain" />
+                          <span className="text-[10px] leading-tight text-[#231F20]/60">{m.where}</span>
                         </span>
-                        <span className="aspect-square w-[84%] shrink-0 flex items-center justify-center border-2 border-[#40C8EF] bg-white hover:bg-[#F5FCFF] transition-colors">
-                          <img src={artFor(m.id)} alt="" className="w-[62%] aspect-square object-contain" />
+                      ) : (
+                        // Same 3:4 cell as a stamp; the square sits inside it with room for a three-line name above
+                        <span className="flex aspect-[3/4] flex-col items-center text-center text-[#231F20] px-[7%] pb-[7%]">
+                          <span className="flex-1 min-h-0 flex items-end justify-center pb-1.5 font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">
+                            {m.name}
+                          </span>
+                          <span className="aspect-square w-full shrink-0 flex items-center justify-center border-2 border-[#40C8EF] bg-white hover:bg-[#F5FCFF] transition-colors">
+                            <img src={artFor(m.id)} alt="" className="w-[62%] aspect-square object-contain" />
+                          </span>
                         </span>
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <svg aria-hidden="true" viewBox="0 0 180 240" preserveAspectRatio="none" className="absolute inset-px w-[calc(100%-2px)] h-[calc(100%-2px)] pointer-events-none overflow-visible">
+              <path d={sheet} fill="none" stroke="#40C8EF" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+          </div>
           <button
             onClick={onOpenRide}
             className="w-full h-11 border-2 border-[#40C8EF] bg-white text-[#40C8EF] px-4 rounded-lg hover:bg-[#F5FCFF] transition-colors"
