@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.png';
@@ -82,13 +82,33 @@ export function Passport({ year, onOpenRide }: PassportProps) {
   // A new year is a new passport
   useEffect(() => setStamps(loadMustDoStamps(year)), [year]);
 
-  const toggle = (id: string) => {
-    const next = { ...stamps };
-    if (next[id]) delete next[id];
-    else next[id] = Date.now();
+  const save = (next: Record<string, number>) => {
     setStamps(next);
     saveMustDoStamps(year, next);
   };
+  // A tap stamps; un-stamping takes a long press so a stray tap can't undo one
+  const stamp = (id: string) => {
+    if (!stamps[id]) save({ ...stamps, [id]: Date.now() });
+  };
+  const unstamp = (id: string) => {
+    if (!stamps[id]) return;
+    const next = { ...stamps };
+    delete next[id];
+    save(next);
+  };
+  const HOLD_MS = 600;
+  const hold = useRef<{ timer: number; fired: boolean }>({ timer: 0, fired: false });
+  const startHold = (id: string) => {
+    window.clearTimeout(hold.current.timer);
+    hold.current.fired = false;
+    if (!stamps[id]) return;
+    hold.current.timer = window.setTimeout(() => {
+      hold.current.fired = true;
+      navigator.vibrate?.(15);
+      unstamp(id);
+    }, HOLD_MS);
+  };
+  const endHold = () => window.clearTimeout(hold.current.timer);
 
   const done = MUST_DOS.filter((m) => stamps[m.id]).length;
   const sheet = useMemo(() => sheetPath(MUST_DOS.map((m) => !!stamps[m.id])), [stamps]);
@@ -118,11 +138,27 @@ export function Passport({ year, onOpenRide }: PassportProps) {
                 return (
                   <li key={m.id}>
                     <motion.button
-                      onClick={() => toggle(m.id)}
+                      onClick={() => {
+                        // The click that ends a long press shouldn't stamp it again
+                        if (hold.current.fired) {
+                          hold.current.fired = false;
+                          return;
+                        }
+                        stamp(m.id);
+                      }}
+                      onPointerDown={() => startHold(m.id)}
+                      onPointerUp={endHold}
+                      onPointerLeave={endHold}
+                      onPointerCancel={endHold}
+                      onContextMenu={(e) => e.preventDefault()}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Delete' || e.key === 'Backspace') unstamp(m.id);
+                      }}
                       aria-pressed={isDone}
+                      aria-description={isDone ? 'Press and hold to remove the stamp' : undefined}
                       aria-label={m.name}
                       whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                      className="block w-full touch-manipulation"
+                      className="block w-full touch-manipulation select-none [-webkit-touch-callout:none]"
                     >
                       {isDone ? (
                         // Stamped: lands with a quick thunk
@@ -134,7 +170,7 @@ export function Passport({ year, onOpenRide }: PassportProps) {
                           style={dots}
                         >
                           <span className="font-display font-bold uppercase text-[10px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
-                          <img src={artFor(m.id)} alt="" className="w-[58%] max-w-[54px] aspect-square object-contain" />
+                          <img src={artFor(m.id)} alt="" draggable={false} className="w-[58%] max-w-[54px] aspect-square object-contain" />
                           <span className="font-display font-medium uppercase text-[9px] leading-tight text-black">{stampDay(stamps[m.id])}</span>
                         </motion.span>
                       ) : (
@@ -144,7 +180,7 @@ export function Passport({ year, onOpenRide }: PassportProps) {
                           <span className="font-display font-bold uppercase text-[10px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
                           <span className="relative w-[58%] max-w-[54px] aspect-square">
                             <span aria-hidden="true" className="absolute -inset-[3px] rounded-md border-2 border-[#40C8EF] bg-white" />
-                            <img src={artFor(m.id)} alt="" className="relative w-full h-full object-contain" />
+                            <img src={artFor(m.id)} alt="" draggable={false} className="relative w-full h-full object-contain" />
                           </span>
                           <span aria-hidden="true" className="invisible font-display font-medium uppercase text-[9px] leading-tight">Jun 1, 2027</span>
                         </span>
@@ -158,6 +194,7 @@ export function Passport({ year, onOpenRide }: PassportProps) {
               <path d={sheet} fill="none" stroke="#40C8EF" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             </svg>
           </div>
+          <p className="text-center text-[12px] text-[#231F20]/60">Tap to stamp. Press and hold a stamp to remove it.</p>
           <button
             onClick={onOpenRide}
             className="w-full h-11 border-2 border-[#40C8EF] bg-white text-[#40C8EF] px-4 rounded-lg hover:bg-[#F5FCFF] transition-colors"
