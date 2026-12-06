@@ -167,18 +167,13 @@ html {
   }
 }
 
-/* Passport stamps: a postage stamp's perforated edge. The first mask layer
-   punches a hole every --s along the edges (and everywhere else); the second
-   fills the inside back in, so only the edge notches remain. */
+/* Passport stamps: a postage stamp's perforated edge. Drawn on the stamp's
+   own 3:4 grid (60 x 80) with a hole every 10 units along each edge, corners
+   included, so every stamp has the same holes and neighbors' holes meet at
+   the seams as full circles. */
 .stamp-perf {
-  --r: 3px;
-  --s: 9px;
-  -webkit-mask:
-    radial-gradient(circle var(--r), #0000 96%, #000) calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s) round,
-    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat;
-  mask:
-    radial-gradient(circle var(--r), #0000 96%, #000) calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s) round,
-    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H60V80H0ZM-2.8 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M7.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M17.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M27.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M37.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M47.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M7.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M17.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M27.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M37.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M47.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 10a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 20a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 30a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 40a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 50a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 60a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 70a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 10a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 20a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 30a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 40a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 50a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 60a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 70a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H60V80H0ZM-2.8 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M7.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M17.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M27.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M37.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M47.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M7.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M17.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M27.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M37.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M47.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 80a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 10a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 20a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 30a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 40a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 50a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 60a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M-2.8 70a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 10a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 20a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 30a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 40a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 50a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 60a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M57.2 70a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 /* A 1px outline that follows the perforations, drawn on the stamp's wrapper */
 .stamp-edge {
