@@ -72,6 +72,7 @@ function sheetPath(done: boolean[]): string {
 }
 
 const dots = { backgroundImage: `url(${navBgPattern})`, backgroundSize: '300px 300px', backgroundPosition: 'center' };
+const stampDay = (t: number) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const doneAt = (t: number) =>
   new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
@@ -133,20 +134,20 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                           className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 pt-2.5 pb-3 text-[#231F20]"
                           style={dots}
                         >
-                          <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
+                          <span className="font-display font-bold uppercase text-[10px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
                           <img src={artFor(m.id)} alt="" className="w-[58%] max-w-[54px] aspect-square object-contain" />
-                          <span className="text-[10px] leading-tight text-[#231F20]/60">{m.where}</span>
+                          <span className="font-display font-medium uppercase text-[10px] leading-tight text-[#231F20]/70">{stampDay(stamps[m.id])}</span>
                         </span>
                       ) : (
                         // Laid out exactly like a done stamp (same padding, name, art box and a hidden place line),
                         // so the artwork sits at the same size and spot; the square frames it
                         <span className="flex aspect-[3/4] flex-col items-center justify-between text-center px-2 pt-2.5 pb-3 text-[#231F20]">
-                          <span className="font-display font-bold uppercase text-[11px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
+                          <span className="font-display font-bold uppercase text-[10px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
                           <span className="relative w-[58%] max-w-[54px] aspect-square">
-                            <span aria-hidden="true" className="absolute -inset-[4px] border-2 border-[#40C8EF] bg-white" />
+                            <span aria-hidden="true" className="absolute -inset-[4px] rounded-md border-2 border-[#40C8EF] bg-white" />
                             <img src={artFor(m.id)} alt="" className="relative w-full h-full object-contain" />
                           </span>
-                          <span className="invisible text-[10px] leading-tight">{m.where}</span>
+                          <span aria-hidden="true" className="invisible font-display font-medium uppercase text-[10px] leading-tight">Jun 1, 2027</span>
                         </span>
                       )}
                     </button>
