@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.png';
-import { MUST_DOS, type MustDo } from '../data/mustDos';
+import { MUST_DOS } from '../data/mustDos';
 import { loadMustDoStamps, saveMustDoStamps } from '../utils/mustDos';
-import { rideMile, type RideDirection } from '../utils/direction';
-import { formatNumber } from '../utils/measurements';
 
 import placeholderArt from '../assets/passport-placeholder.svg';
 
@@ -21,7 +19,6 @@ const artFor = (id: string) => OWN_ART[id] ?? placeholderArt;
 
 interface PassportProps {
   year: number;
-  direction: RideDirection;
   /** Opens the Your Ride page (numbers and recap) */
   onOpenRide: () => void;
 }
@@ -73,16 +70,14 @@ function sheetPath(done: boolean[]): string {
 
 const dots = { backgroundImage: `url(${navBgPattern})`, backgroundSize: '300px 300px', backgroundPosition: 'center' };
 const stampDay = (t: number) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-const doneAt = (t: number) =>
-  new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 // Passport: a closed dropdown on the Journal page. Inside, a sheet of nine
 // must-do stamps (done ones fill with the dot pattern) and the button to that
-// year's ride. Tapping a stamp opens its detail sheet, where it's marked done.
-export function Passport({ year, direction, onOpenRide }: PassportProps) {
+// year's ride. Tap a square to stamp it; tap a stamp to take it back.
+export function Passport({ year, onOpenRide }: PassportProps) {
   const [open, setOpen] = useState(false);
   const [stamps, setStamps] = useState(() => loadMustDoStamps(year));
-  const [detailId, setDetailId] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
 
   // A new year is a new passport
   useEffect(() => setStamps(loadMustDoStamps(year)), [year]);
@@ -97,7 +92,6 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
 
   const done = MUST_DOS.filter((m) => stamps[m.id]).length;
   const sheet = useMemo(() => sheetPath(MUST_DOS.map((m) => !!stamps[m.id])), [stamps]);
-  const detail = MUST_DOS.find((m) => m.id === detailId) ?? null;
 
   return (
     <div className="border-2 border-[#40C8EF] rounded-lg bg-white overflow-hidden">
@@ -123,21 +117,26 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                 const isDone = !!stamps[m.id];
                 return (
                   <li key={m.id}>
-                    <button
-                      onClick={() => setDetailId(m.id)}
-                      aria-haspopup="dialog"
-                      aria-label={`${m.name}${isDone ? ', done' : ''}`}
+                    <motion.button
+                      onClick={() => toggle(m.id)}
+                      aria-pressed={isDone}
+                      aria-label={m.name}
+                      whileTap={reduceMotion ? undefined : { scale: 0.94 }}
                       className="block w-full touch-manipulation"
                     >
                       {isDone ? (
-                        <span
+                        // Stamped: lands with a quick thunk
+                        <motion.span
+                          initial={reduceMotion ? false : { scale: 1.18, rotate: -5, opacity: 0 }}
+                          animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                          transition={{ type: 'spring', stiffness: 520, damping: 22 }}
                           className="stamp-perf flex aspect-[3/4] flex-col items-center justify-between text-center px-2 pt-4 pb-2.5 text-[#231F20]"
                           style={dots}
                         >
                           <span className="font-display font-bold uppercase text-[10px] leading-[1.1] tracking-[-0.2px]">{m.name}</span>
                           <img src={artFor(m.id)} alt="" className="w-[58%] max-w-[54px] aspect-square object-contain" />
                           <span className="font-display font-medium uppercase text-[9px] leading-tight text-black">{stampDay(stamps[m.id])}</span>
-                        </span>
+                        </motion.span>
                       ) : (
                         // Laid out exactly like a done stamp (same padding, name, art box and a hidden place line),
                         // so the artwork sits at the same size and spot; the square frames it
@@ -150,7 +149,7 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
                           <span aria-hidden="true" className="invisible font-display font-medium uppercase text-[9px] leading-tight">Jun 1, 2027</span>
                         </span>
                       )}
-                    </button>
+                    </motion.button>
                   </li>
                 );
               })}
@@ -168,104 +167,6 @@ export function Passport({ year, direction, onOpenRide }: PassportProps) {
         </div>
       )}
 
-      {detail && (
-        <StampSheet
-          item={detail}
-          mile={rideMile(detail.mile, direction)}
-          doneAtTime={stamps[detail.id] ?? null}
-          onToggle={() => toggle(detail.id)}
-          onClose={() => setDetailId(null)}
-        />
-      )}
     </div>
-  );
-}
-
-function StampSheet({
-  item,
-  mile,
-  doneAtTime,
-  onToggle,
-  onClose,
-}: {
-  item: MustDo;
-  mile: number;
-  doneAtTime: number | null;
-  onToggle: () => void;
-  onClose: () => void;
-}) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  // Portal to <body> so the page transition's layer can't put the nav on top of it
-  return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="stamp-title"
-        className="relative w-full max-w-lg bg-white rounded-t-2xl shadow-2xl px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute right-2 top-2 w-11 h-11 flex items-center justify-center text-black/60 hover:text-black transition-colors touch-manipulation"
-        >
-          <X size={22} />
-        </button>
-
-        <div className="flex gap-4 items-start pr-8">
-          {/* Just the artwork: on a stamp once done, in the rounded square until then (the title is beside it) */}
-          {doneAtTime ? (
-            <span className="stamp-edge shrink-0 w-[72px]">
-              <span className="stamp-perf flex aspect-[3/4] items-center justify-center" style={dots}>
-                <img src={artFor(item.id)} alt="" className="w-[70%] aspect-square object-contain" />
-              </span>
-            </span>
-          ) : (
-            <span className="shrink-0 w-[72px] aspect-square flex items-center justify-center rounded-md border-2 border-[#40C8EF] bg-white">
-              <img src={artFor(item.id)} alt="" className="w-[78%] aspect-square object-contain" />
-            </span>
-          )}
-          <div className="min-w-0 pt-1">
-            <h2 id="stamp-title" className="font-display font-bold uppercase text-[20px] leading-[1.1] tracking-[-0.36px] text-black">
-              {item.name}
-            </h2>
-            <p className="mt-1 font-display font-medium uppercase text-[12px] tracking-[-0.2px] text-black/60">
-              {item.where} · Mile {formatNumber(mile)}
-            </p>
-          </div>
-        </div>
-
-        <p className="mt-4 font-display font-bold text-[15px] leading-snug text-[#231F20]">{item.tagline}</p>
-        <p className="mt-1 text-[15px] leading-relaxed text-[#231F20]">{item.about}</p>
-
-        <div className="mt-5 space-y-2">
-          {doneAtTime ? (
-            <>
-              <p className="text-[13px] text-[#231F20]/70">Done {doneAtTime && doneAt(doneAtTime)}</p>
-              <button
-                onClick={onToggle}
-                className="w-full h-12 border-2 border-[#40C8EF] bg-white text-[#40C8EF] rounded-lg hover:bg-[#F5FCFF] transition-colors font-display font-medium uppercase text-[13px] tracking-[-0.2px]"
-              >
-                Undo
-              </button>
-            </>
-          ) : (
-            <button
-              onClick={onToggle}
-              className="w-full h-12 bg-[#40C8EF] text-white rounded-lg hover:bg-[#00B6EB] transition-colors font-display font-medium uppercase text-[13px] tracking-[-0.2px]"
-            >
-              Mark as done
-            </button>
-          )}
-        </div>
-      </div>
-    </div>,
-    document.body,
   );
 }
