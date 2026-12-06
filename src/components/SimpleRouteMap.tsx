@@ -9,6 +9,7 @@ import { inRideOrder, rideMile, routeLabel, type RideDirection } from '../utils/
 import type { Note, Resupply, ResupplyKind } from '../types';
 import { RESUPPLY_KINDS, kindOf } from '../utils/resupplyKind';
 import { ResupplyKindToggle } from './ResupplyKindToggle';
+import { telHref } from '../utils/phone';
 
 interface SimpleRouteMapProps {
   towns: Town[];
@@ -85,6 +86,7 @@ function ItineraryRow({
     kind: 'resupply' as ResupplyKind,
     name: '',
     hours: '',
+    price: '',
     phone: '',
     address: ''
   });
@@ -92,6 +94,7 @@ function ItineraryRow({
     kind: 'resupply' as ResupplyKind,
     name: '',
     hours: '',
+    price: '',
     phone: '',
     address: ''
   });
@@ -145,7 +148,7 @@ function ItineraryRow({
     e.preventDefault();
     if (newResupply.name.trim() && town) {
       onAddResupply(town.id, { ...newResupply, kind: stopKind });
-      setNewResupply({ kind: 'resupply', name: '', hours: '', phone: '', address: '' });
+      setNewResupply({ kind: 'resupply', name: '', hours: '', price: '', phone: '', address: '' });
       setShowResupplyForm(false);
     }
   };
@@ -176,6 +179,7 @@ function ItineraryRow({
       kind: kindOf(resupply),
       name: resupply.name,
       hours: resupply.hours || '',
+      price: resupply.price || '',
       phone: resupply.phone || '',
       address: resupply.address || ''
     });
@@ -185,13 +189,13 @@ function ItineraryRow({
     if (editingResupplyId && editResupply.name.trim()) {
       onEditResupply(editingResupplyId, editResupply);
       setEditingResupplyId(null);
-      setEditResupply({ kind: 'resupply', name: '', hours: '', phone: '', address: '' });
+      setEditResupply({ kind: 'resupply', name: '', hours: '', price: '', phone: '', address: '' });
     }
   };
 
   const handleCancelEditResupply = () => {
     setEditingResupplyId(null);
-    setEditResupply({ kind: 'resupply', name: '', hours: '', phone: '', address: '' });
+    setEditResupply({ kind: 'resupply', name: '', hours: '', price: '', phone: '', address: '' });
   };
 
   return (
@@ -456,18 +460,28 @@ function ItineraryRow({
                               placeholder={editResupply.kind === 'lodging' ? 'Motel, cabin or campground *' : 'Store name *'}
                               className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
                             />
-                            <input
-                              type="text"
-                              value={editResupply.hours}
-                              onChange={(e) => setEditResupply({ ...editResupply, hours: e.target.value })}
-                              placeholder="Hours (optional)"
-                              className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
-                            />
+                            {editResupply.kind === 'lodging' ? (
+                              <input
+                                type="text"
+                                value={editResupply.price}
+                                onChange={(e) => setEditResupply({ ...editResupply, price: e.target.value })}
+                                placeholder="Price range, e.g. $80-120 (optional)"
+                                className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
+                              />
+                            ) : (
+                              <input
+                                type="text"
+                                value={editResupply.hours}
+                                onChange={(e) => setEditResupply({ ...editResupply, hours: e.target.value })}
+                                placeholder="Hours (optional)"
+                                className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
+                              />
+                            )}
                             <input
                               type="text"
                               value={editResupply.phone}
                               onChange={(e) => setEditResupply({ ...editResupply, phone: e.target.value })}
-                              placeholder="Phone (optional)"
+                              placeholder="Phone (optional)" inputMode="tel"
                               className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
                             />
                             <input
@@ -499,14 +513,29 @@ function ItineraryRow({
                               <h4 className="text-black font-display font-bold uppercase text-[13px] leading-[120%]">
                                 {resupply.name}
                               </h4>
-                              {resupply.hours && (
-                                <p className="text-[10px] text-black leading-[120%] mt-1">
-                                  <span className="font-display font-medium text-black">Hours:</span> {resupply.hours}
-                                </p>
+                              {kindOf(resupply) === 'lodging' ? (
+                                resupply.price && (
+                                  <p className="text-[10px] text-black leading-[120%] mt-1">
+                                    <span className="font-display font-medium text-black">Price:</span> {resupply.price}
+                                  </p>
+                                )
+                              ) : (
+                                resupply.hours && (
+                                  <p className="text-[10px] text-black leading-[120%] mt-1">
+                                    <span className="font-display font-medium text-black">Hours:</span> {resupply.hours}
+                                  </p>
+                                )
                               )}
                               {resupply.phone && (
                                 <p className="text-[10px] text-black leading-[120%] mt-1">
-                                  <span className="font-display font-medium text-black">Phone:</span> {resupply.phone}
+                                  <span className="font-display font-medium text-black">Phone:</span>{' '}
+                                  {telHref(resupply.phone) ? (
+                                    <a href={telHref(resupply.phone)!} className="text-black underline underline-offset-2">
+                                      {resupply.phone}
+                                    </a>
+                                  ) : (
+                                    resupply.phone
+                                  )}
                                 </p>
                               )}
                               {resupply.address && (
@@ -564,18 +593,28 @@ function ItineraryRow({
                         required
                         autoFocus
                       />
-                      <input
-                        type="text"
-                        value={newResupply.hours}
-                        onChange={(e) => setNewResupply({ ...newResupply, hours: e.target.value })}
-                        placeholder="Hours (optional)"
-                        className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
-                      />
+                      {stopKind === 'lodging' ? (
+                        <input
+                          type="text"
+                          value={newResupply.price}
+                          onChange={(e) => setNewResupply({ ...newResupply, price: e.target.value })}
+                          placeholder="Price range, e.g. $80-120 (optional)"
+                          className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
+                        />
+                      ) : (
+                        <input
+                          type="text"
+                          value={newResupply.hours}
+                          onChange={(e) => setNewResupply({ ...newResupply, hours: e.target.value })}
+                          placeholder="Hours (optional)"
+                          className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
+                        />
+                      )}
                       <input
                         type="text"
                         value={newResupply.phone}
                         onChange={(e) => setNewResupply({ ...newResupply, phone: e.target.value })}
-                        placeholder="Phone (optional)"
+                        placeholder="Phone (optional)" inputMode="tel"
                         className="w-full border border-[#40c8ef] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#40c8ef]/50 text-[13px]"
                       />
                       <input
@@ -590,7 +629,7 @@ function ItineraryRow({
                           type="button"
                           onClick={() => {
                             setShowResupplyForm(false);
-                            setNewResupply({ kind: 'resupply', name: '', hours: '', phone: '', address: '' });
+                            setNewResupply({ kind: 'resupply', name: '', hours: '', price: '', phone: '', address: '' });
                           }}
                           className="flex-1 bg-gray-300 text-black py-2 px-1.5 rounded hover:bg-gray-400 transition-colors text-[11px] font-display font-medium uppercase"
                         >

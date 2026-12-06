@@ -36,6 +36,8 @@ export interface Resupply {
   kind?: ResupplyKind;
   name: string;
   hours: string;
+  /** Lodging only, e.g. "$80-120" */
+  price?: string;
   phone: string;
   address: string;
   timestamp: number;

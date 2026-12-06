@@ -26,7 +26,7 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
   const [journalContent, setJournalContent] = useState('');
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [imagePreview, setImagePreview] = useState<string | undefined>(undefined);
-  const [resupply, setResupply] = useState({ kind: 'resupply' as ResupplyKind, name: '', hours: '', phone: '', address: '' });
+  const [resupply, setResupply] = useState({ kind: 'resupply' as ResupplyKind, name: '', hours: '', price: '', phone: '', address: '' });
   const fileInputRef = useRef<HTMLInputElement>(null);
   // The handle and header drag the sheet down; past 100px or a quick flick, it closes
   const dragControls = useDragControls();
@@ -57,7 +57,9 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
       onAddResupply(selectedTownId, {
         kind: resupply.kind,
         name: resupply.name.trim(),
-        hours: resupply.hours.trim() || 'Hours unknown',
+        ...(resupply.kind === 'lodging'
+          ? { hours: '', price: resupply.price.trim() }
+          : { hours: resupply.hours.trim() || 'Hours unknown' }),
         phone: resupply.phone.trim() || 'No phone',
         address: resupply.address.trim(),
       });
@@ -179,16 +181,29 @@ export function QuickAddNote({ towns, onClose, onAddResupply, onAddJournalEntry 
                   className={fieldClass}
                 />
               </div>
-              <div>
-                <label htmlFor="add-resupply-hours" className={labelClass}>Hours</label>
-                <input
-                  id="add-resupply-hours"
-                  value={resupply.hours}
-                  onChange={(e) => setResupply((r) => ({ ...r, hours: e.target.value }))}
-                  placeholder="Mon–Sat 8am–6pm"
-                  className={fieldClass}
-                />
-              </div>
+              {resupply.kind === 'lodging' ? (
+                <div>
+                  <label htmlFor="add-resupply-price" className={labelClass}>Price range</label>
+                  <input
+                    id="add-resupply-price"
+                    value={resupply.price}
+                    onChange={(e) => setResupply((r) => ({ ...r, price: e.target.value }))}
+                    placeholder="$80-120"
+                    className={fieldClass}
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label htmlFor="add-resupply-hours" className={labelClass}>Hours</label>
+                  <input
+                    id="add-resupply-hours"
+                    value={resupply.hours}
+                    onChange={(e) => setResupply((r) => ({ ...r, hours: e.target.value }))}
+                    placeholder="Mon–Sat 8am–6pm"
+                    className={fieldClass}
+                  />
+                </div>
+              )}
               <div>
                 <label htmlFor="add-resupply-phone" className={labelClass}>Phone</label>
                 <input

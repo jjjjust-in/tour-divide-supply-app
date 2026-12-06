@@ -161,7 +161,7 @@ export function NotesPage({
               {getTownName(rs.townId)} · {RESUPPLY_KINDS[kindOf(rs)].label}
             </button>
             <p className="text-sm font-medium text-gray-800">{rs.name}</p>
-            <p className="text-xs text-gray-500">{rs.hours}</p>
+            <p className="text-xs text-gray-500">{kindOf(rs) === 'lodging' ? rs.price : rs.hours}</p>
             <div className="flex items-center justify-end mt-2">
               <button onClick={() => onDeleteResupply(rs.id)} className="text-gray-300 hover:text-red-400">
                 <Trash2 size={12} />
