@@ -34,6 +34,8 @@ interface SimpleRouteMapProps {
   onAddResupply: (townId: string, resupply: Omit<Resupply, 'id' | 'townId' | 'timestamp'>) => void;
   onDeleteResupply: (resupplyId: string) => void;
   onEditResupply: (resupplyId: string, resupply: Omit<Resupply, 'id' | 'townId' | 'timestamp'>) => void;
+  /** Opens the notebook-code box; absent once stops are unlocked */
+  onOpenUnlock?: () => void;
 }
 
 function ItineraryRow({
@@ -54,8 +56,10 @@ function ItineraryRow({
   onEditResupply,
   isExpanded,
   onExpandedChange,
-  direction
+  direction,
+  onOpenUnlock
 }: {
+  onOpenUnlock?: () => void;
   isExpanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
   direction: RideDirection;
@@ -439,7 +443,14 @@ function ItineraryRow({
               {activeTab !== 'notes' && (
                 <div className="space-y-2">
                   {townResupplies.length === 0 ? (
-                    <p className="text-[13px] text-black italic leading-[120%]">{stopKind === 'lodging' ? 'No lodging yet' : 'No resupplies yet'}</p>
+                    <div className="space-y-1">
+                      <p className="text-[13px] text-black italic leading-[120%]">{stopKind === 'lodging' ? 'No lodging yet' : 'No resupplies yet'}</p>
+                      {onOpenUnlock && (
+                        <button onClick={onOpenUnlock} className="text-[12px] text-black underline underline-offset-2 text-left">
+                          Have a TD Supply notebook? Enter your code to unlock Justin&apos;s stops.
+                        </button>
+                      )}
+                    </div>
                   ) : (
                     townResupplies.map(resupply => (
                       <div
@@ -655,7 +666,7 @@ function ItineraryRow({
   );
 }
 
-export function SimpleRouteMap({ towns, direction, measurementSystem, focusTownId, onFocusHandled, onExpandedTownChange, notes, resupplies, onAddNote, onDeleteNote, onEditNote, onAddResupply, onDeleteResupply, onEditResupply }: SimpleRouteMapProps) {
+export function SimpleRouteMap({ towns, direction, measurementSystem, focusTownId, onFocusHandled, onExpandedTownChange, notes, resupplies, onAddNote, onDeleteNote, onEditNote, onAddResupply, onDeleteResupply, onEditResupply, onOpenUnlock }: SimpleRouteMapProps) {
   // Stops in riding order, with mileposts counted from the rider's start
   const mappedStops = useMemo(() => inRideOrder(itinerary, direction), [direction]);
   // Only one town can be open at a time
@@ -706,6 +717,7 @@ export function SimpleRouteMap({ towns, direction, measurementSystem, focusTownI
                   onAddResupply={onAddResupply}
                   onDeleteResupply={onDeleteResupply}
                   onEditResupply={onEditResupply}
+                  onOpenUnlock={onOpenUnlock}
                 />
               );
             })}

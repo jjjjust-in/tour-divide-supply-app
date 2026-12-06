@@ -9,6 +9,9 @@ import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.p
 import { sampleResources } from '../data/resources';
 import { get, set } from 'idb-keyval';
 import { STORAGE_KEYS } from '../utils/storage';
+import { NotebookCode } from './NotebookCode';
+import type { Unlock } from '../utils/unlock';
+import type { Resupply } from '../types';
 
 // The app's globe logo, sized like the lucide icons in the Connect list
 function TdsLogo({ size = 18, className = '' }: { size?: number; className?: string }) {
@@ -27,6 +30,8 @@ interface AboutPageProps {
   locationEnabled: boolean;
   onChangeLocationEnabled: (enabled: boolean) => void;
   onClose: () => void;
+  unlock: Unlock | null;
+  onUnlocked: (unlock: Unlock, stops: Resupply[]) => void;
 }
 
 export function AboutPage({
@@ -37,6 +42,8 @@ export function AboutPage({
   locationEnabled,
   onChangeLocationEnabled,
   onClose,
+  unlock,
+  onUnlocked,
 }: AboutPageProps) {
   const [locationNote, setLocationNote] = useState<string | null>(null);
 
@@ -223,6 +230,9 @@ export function AboutPage({
               </p>
             </div>
           </div>
+
+          {/* Notebook code: unlocks the stops */}
+          <NotebookCode unlock={unlock} onUnlocked={onUnlocked} />
 
           {/* Connect Section */}
           <div className="w-full">

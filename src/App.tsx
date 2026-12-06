@@ -8,10 +8,10 @@ import { SplashScreen } from './components/SplashScreen';
 import { AboutPage } from './components/AboutPage';
 import { Stopwatch } from './components/Stopwatch';
 import { towns } from './data/towns';
-import { sampleResupplies } from './data/sampleResupplies';
 import { sampleJournalEntries } from './data/sampleJournalEntries';
 import type { Note, Resupply, JournalEntry } from './types';
 import { cleanStop } from './utils/resupplyKind';
+import { loadUnlock, mergeStops, type Unlock } from './utils/unlock';
 import type { MeasurementSystem } from './utils/measurements';
 import { inRideOrder, loadDirection, saveDirection, type RideDirection } from './utils/direction';
 import { loadCollection, saveCollection, requestPersistentStorage, STORAGE_KEYS } from './utils/storage';
@@ -43,13 +43,18 @@ export default function App() {
   const [resupplies, setResupplies] = useState<Resupply[]>([]);
   const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
   const [dataLoaded, setDataLoaded] = useState(false);
+  // Notebook code: unlocks Justin's resupply and lodging stops
+  const [unlock, setUnlock] = useState<Unlock | null>(null);
+  useEffect(() => {
+    loadUnlock().then(setUnlock);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const [legacyNotes, r, j] = await Promise.all([
         loadCollection<Note>(STORAGE_KEYS.notes, []),
-        loadCollection<Resupply>(STORAGE_KEYS.resupplies, sampleResupplies),
+        loadCollection<Resupply>(STORAGE_KEYS.resupplies, []),
         loadCollection<JournalEntry>(STORAGE_KEYS.journal, sampleJournalEntries),
       ]);
       if (cancelled) return;
@@ -200,6 +205,12 @@ export default function App() {
     showToast(resupply.kind === 'lodging' ? 'Lodging Saved' : 'Resupply Saved');
   };
 
+  const handleUnlocked = (next: Unlock, stops: Resupply[]) => {
+    setUnlock(next);
+    setResupplies(prev => mergeStops(prev, stops));
+    showToast('Stops Unlocked');
+  };
+
   const handleDeleteResupply = (resupplyId: string) => {
     if (window.confirm('Are you sure you want to delete this resupply? This action cannot be undone.')) {
       setResupplies(prev => prev.filter(r => r.id !== resupplyId));
@@ -209,7 +220,8 @@ export default function App() {
   const handleEditResupply = (resupplyId: string, updatedResupply: Omit<Resupply, 'id' | 'townId' | 'timestamp'>) => {
     setResupplies(prev => prev.map(resupply =>
       resupply.id === resupplyId
-        ? { ...resupply, ...cleanStop(updatedResupply), timestamp: Date.now() }
+        // An edited stop becomes the rider's own, so a re-download never overwrites it
+        ? { ...resupply, ...cleanStop(updatedResupply), source: undefined, timestamp: Date.now() }
         : resupply
     ));
   };
@@ -294,6 +306,7 @@ export default function App() {
                 onAddResupply={handleAddResupply}
                 onDeleteResupply={handleDeleteResupply}
                 onEditResupply={handleEditResupply}
+                onOpenUnlock={unlock ? undefined : () => setShowAbout(true)}
               />
             )}
 
@@ -477,6 +490,8 @@ export default function App() {
           locationEnabled={locationEnabled}
           onChangeLocationEnabled={setLocationEnabled}
           onClose={() => setShowAbout(false)}
+          unlock={unlock}
+          onUnlocked={handleUnlocked}
         />
       )}
 

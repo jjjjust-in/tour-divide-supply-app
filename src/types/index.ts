@@ -34,6 +34,8 @@ export interface Resupply {
   id: string;
   townId: string;
   kind?: ResupplyKind;
+  /** 'td-supply' for stops unlocked with a notebook code; absent for the rider's own */
+  source?: 'td-supply';
   name: string;
   hours: string;
   /** Lodging only, e.g. "$80-120" */
