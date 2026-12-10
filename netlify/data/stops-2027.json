@@ -120,14 +120,6 @@
   "address": "10 Dewey Ave, Eureka, MT 59917"
  },
  {
-  "id": "eureka-ksanka",
-  "townId": "3",
-  "kind": "lodging",
-  "name": "Ksanka Inn",
-  "phone": "(406) 296-3127",
-  "address": "US-93 & MT-37, Eureka, MT 59917"
- },
- {
   "id": "eureka-bicycle-station",
   "townId": "3",
   "kind": "lodging",
