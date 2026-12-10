@@ -38,5 +38,51 @@
   "name": "HI Banff Alpine Centre",
   "phone": "(403) 762-4123",
   "address": "801 Hidden Ridge Way, Banff, AB T1L 1B3"
+ },
+ {
+  "id": "fernie-7eleven",
+  "townId": "2",
+  "kind": "resupply",
+  "name": "7-Eleven",
+  "hours": "Open 24 hours",
+  "address": "1291 BC-3, Fernie, BC V0B 1M0"
+ },
+ {
+  "id": "fernie-save-on",
+  "townId": "2",
+  "kind": "resupply",
+  "name": "Save-On-Foods",
+  "address": "792 2nd Ave, Fernie, BC V0B 1M0"
+ },
+ {
+  "id": "fernie-eldhos",
+  "townId": "2",
+  "kind": "resupply",
+  "name": "Eldho's Your Independent Grocer",
+  "address": "1792A 9th Ave, Fernie, BC V0B 1M0"
+ },
+ {
+  "id": "fernie-mcdonalds",
+  "townId": "2",
+  "kind": "resupply",
+  "name": "McDonald's",
+  "phone": "(250) 423-5380",
+  "address": "1702 9th Ave, Fernie, BC V0B 1M0"
+ },
+ {
+  "id": "fernie-raging-elk",
+  "townId": "2",
+  "kind": "lodging",
+  "name": "Raging Elk Hostel (HI Fernie)",
+  "phone": "(250) 423-6811",
+  "address": "892 6th Ave, Fernie, BC V0B 1M0"
+ },
+ {
+  "id": "fernie-snow-valley",
+  "townId": "2",
+  "kind": "lodging",
+  "name": "Snow Valley Lodging",
+  "phone": "(250) 423-4421",
+  "address": "1041 7th Ave, Fernie, BC V0B 1M0"
  }
 ]
