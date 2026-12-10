@@ -70,6 +70,14 @@
   "address": "1702 9th Ave, Fernie, BC V0B 1M0"
  },
  {
+  "id": "fernie-straight-line",
+  "townId": "2",
+  "kind": "resupply",
+  "name": "Straight Line (bike shop)",
+  "phone": "(250) 423-3532",
+  "address": "461 2nd Ave, Fernie, BC V0B 1M0"
+ },
+ {
   "id": "fernie-raging-elk",
   "townId": "2",
   "kind": "lodging",
