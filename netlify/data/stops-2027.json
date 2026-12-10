@@ -143,5 +143,56 @@
   "name": "Glacier Inn Motel (Columbia Falls)",
   "phone": "(406) 892-4341",
   "address": "1401 2nd Ave E, Columbia Falls, MT 59912"
+ },
+ {
+  "id": "ovando-blackfoot-commercial",
+  "townId": "5",
+  "kind": "resupply",
+  "name": "Blackfoot Commercial Company",
+  "phone": "(406) 793-5555",
+  "address": "406 Pine St, Ovando, MT 59854"
+ },
+ {
+  "id": "ovando-stray-bullet",
+  "townId": "5",
+  "kind": "resupply",
+  "name": "Stray Bullet Cafe",
+  "hours": "7:00 AM - 3:00 PM",
+  "phone": "(406) 793-4030",
+  "address": "403 Main St, Ovando, MT 59854"
+ },
+ {
+  "id": "ovando-trixis",
+  "townId": "5",
+  "kind": "resupply",
+  "name": "Trixi's Antler Saloon",
+  "hours": "11:00 AM - 8:00 PM",
+  "phone": "(406) 793-5611",
+  "address": "75 Saloon Loop, Ovando, MT 59854"
+ },
+ {
+  "id": "ovando-blackfoot-angler",
+  "townId": "5",
+  "kind": "resupply",
+  "name": "Blackfoot Angler & Supplies",
+  "phone": "(406) 793-3474",
+  "address": "401 Main St, Ovando, MT 59854"
+ },
+ {
+  "id": "ovando-rider-huts",
+  "townId": "5",
+  "kind": "lodging",
+  "name": "Teepee, Wagon & Hoosegow (book at Blackfoot Angler)",
+  "phone": "(406) 793-3474",
+  "address": "401 Main St, Ovando, MT 59854",
+  "price": "$5"
+ },
+ {
+  "id": "ovando-inn",
+  "townId": "5",
+  "kind": "lodging",
+  "name": "Ovando Inn",
+  "phone": "(406) 793-5555",
+  "address": "406 Pine St, Ovando, MT 59854"
  }
 ]
