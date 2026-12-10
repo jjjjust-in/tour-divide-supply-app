@@ -36,3 +36,8 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# A "demo" branch deploy builds the app with the demo loader on the About page
+# (Justin's 2026 ride). Production never includes it.
+[context.demo.environment]
+  VITE_DEMO = "true"

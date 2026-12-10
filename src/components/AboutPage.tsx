@@ -9,6 +9,7 @@ import navBgPattern from 'figma:asset/53e87b274f9e9eae37a672b63e5feb2e3c44276d.p
 import { sampleResources } from '../data/resources';
 import { get, set } from 'idb-keyval';
 import { STORAGE_KEYS } from '../utils/storage';
+import { DEMO_ENABLED, clearDemoRide, isDemoLoaded, loadDemoRide } from '../utils/demoRide';
 
 // The app's globe logo, sized like the lucide icons in the Connect list
 function TdsLogo({ size = 18, className = '' }: { size?: number; className?: string }) {
@@ -223,6 +224,39 @@ export function AboutPage({
               </p>
             </div>
           </div>
+
+          {/* Demo builds only: load Justin's 2026 ride to show the app full */}
+          {DEMO_ENABLED && (
+            <div className="w-full bg-white relative px-6 py-5 space-y-3">
+              <div aria-hidden="true" className="absolute border border-dashed border-[#40c8ef] inset-0 pointer-events-none" />
+              <p className="relative font-display font-bold text-[#40c8ef] text-[16px] tracking-[-0.36px] uppercase">Demo: Justin&apos;s 2026 ride</p>
+              <p className="relative text-[14px] text-[#231f20] leading-relaxed">
+                Loads the 2026 finish (20d 13h 55m) with its state splits into the stopwatch, and stamps the Passport on the days Justin got there. Your own data stays as it is.
+              </p>
+              <div className="relative flex gap-2">
+                <button
+                  onClick={() => {
+                    loadDemoRide();
+                    window.location.reload();
+                  }}
+                  className="flex-1 h-11 rounded-lg bg-[#40C8EF] text-white font-display font-medium uppercase text-[13px]"
+                >
+                  {isDemoLoaded() ? 'Reload demo' : 'Load demo'}
+                </button>
+                {isDemoLoaded() && (
+                  <button
+                    onClick={() => {
+                      clearDemoRide();
+                      window.location.reload();
+                    }}
+                    className="flex-1 h-11 rounded-lg border-2 border-[#40C8EF] text-[#40C8EF] font-display font-medium uppercase text-[13px]"
+                  >
+                    Clear demo
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Connect Section */}
           <div className="w-full">
