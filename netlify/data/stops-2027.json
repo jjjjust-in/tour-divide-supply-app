@@ -126,5 +126,22 @@
   "name": "The Bicycle Station",
   "address": "Fortine, MT (book on Hipcamp)",
   "price": "From $22"
+ },
+ {
+  "id": "cfalls-super1",
+  "townId": "4",
+  "kind": "resupply",
+  "name": "Super 1 Foods (Columbia Falls)",
+  "hours": "Open 24 hours",
+  "phone": "(406) 892-9996",
+  "address": "2100 9th St W, Columbia Falls, MT 59912"
+ },
+ {
+  "id": "cfalls-glacier-inn",
+  "townId": "4",
+  "kind": "lodging",
+  "name": "Glacier Inn Motel (Columbia Falls)",
+  "phone": "(406) 892-4341",
+  "address": "1401 2nd Ave E, Columbia Falls, MT 59912"
  }
 ]
