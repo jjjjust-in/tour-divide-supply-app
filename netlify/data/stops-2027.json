@@ -92,5 +92,47 @@
   "name": "Snow Valley Lodging",
   "phone": "(250) 423-4421",
   "address": "1041 7th Ave, Fernie, BC V0B 1M0"
+ },
+ {
+  "id": "eureka-76-subway",
+  "townId": "3",
+  "kind": "resupply",
+  "name": "76 & Subway",
+  "hours": "Open 24 hours",
+  "phone": "(406) 297-3127",
+  "address": "1835 US-93 N, Eureka, MT 59917"
+ },
+ {
+  "id": "eureka-cafe-jax",
+  "townId": "3",
+  "kind": "resupply",
+  "name": "Cafe Jax",
+  "phone": "(406) 297-9084",
+  "address": "207 Dewey Ave, Eureka, MT 59917"
+ },
+ {
+  "id": "eureka-town-pump",
+  "townId": "3",
+  "kind": "resupply",
+  "name": "Town Pump (Exxon)",
+  "hours": "Open 24 hours",
+  "phone": "(406) 297-2431",
+  "address": "10 Dewey Ave, Eureka, MT 59917"
+ },
+ {
+  "id": "eureka-ksanka",
+  "townId": "3",
+  "kind": "lodging",
+  "name": "Ksanka Inn",
+  "phone": "(406) 296-3127",
+  "address": "US-93 & MT-37, Eureka, MT 59917"
+ },
+ {
+  "id": "eureka-bicycle-station",
+  "townId": "3",
+  "kind": "lodging",
+  "name": "The Bicycle Station",
+  "address": "Fortine, MT (book on Hipcamp)",
+  "price": "From $22"
  }
 ]
